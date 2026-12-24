@@ -2,13 +2,16 @@
 
     python3 docs/build_readme.py
 """
+import re
 from pathlib import Path
 
 import markdown
 
 ROOT = Path(__file__).resolve().parents[1]
+REPO = "https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-agent-benchmarking/"
 body = markdown.markdown((ROOT / "README.md").read_text(), extensions=["tables", "fenced_code", "sane_lists"])
-# links to .md files open their source on disk; keep them relative
+# links to project files open on GitHub (the guide is served by GitHub Pages, which does not serve .md as-is)
+body = re.sub(r'href="(?![a-z]+:|#|/)([^"]+)"', lambda m: f'href="{REPO}{m.group(1)}"', body)
 CSS = """
 :root{--bg:#fff;--fg:#0f172a;--muted:#64748b;--line:#e2e8f0;--soft:#f8fafc;--accent:#2563eb}
 @media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#8b949e;--line:#30363d;--soft:#161b22;--accent:#58a6ff}}

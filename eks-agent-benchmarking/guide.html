@@ -52,13 +52,13 @@ what that idle time costs on EKS, comparing three ways to run the <strong>same a
 </tbody>
 </table>
 <p>Everything is <strong>Terraform</strong>: <code>terraform apply</code> creates the AWS side and installs Substrate; <code>terraform destroy</code>
-removes it all (<a href="docs/terraform-design.md">docs/terraform-design.md</a>). The EKS changes Substrate needs follow
+removes it all (<a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-agent-benchmarking/docs/terraform-design.md">docs/terraform-design.md</a>). The EKS changes Substrate needs follow
 <a href="https://github.com/csantanapr/eks-agent-substrate"><code>csantanapr/eks-agent-substrate</code></a> (reviewed, credited).
 Mode C is run on each Substrate sandbox class:
 <strong>gVisor</strong>, <strong>microVM</strong> (Kata on Cloud Hypervisor, m8i nested virtualization) and the <strong>AWS Nitro sandbox</strong>
 (EKS Auto Mode isolated sandbox).</p>
 <p>This is a standalone repo. It is kept <strong>private until the infrastructure has passed
-<a href="tests/infra/TEST-PLAN.md"><code>tests/infra/TEST-PLAN.md</code></a></strong>, then released by <a href="RELEASE.md"><code>RELEASE.md</code></a>.
+<a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-agent-benchmarking/tests/infra/TEST-PLAN.md"><code>tests/infra/TEST-PLAN.md</code></a></strong>, then released by <a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-agent-benchmarking/RELEASE.md"><code>RELEASE.md</code></a>.
 Related work: <a href="https://awslabs.github.io/ai-on-eks/docs/guidance/benchmarking">AI on EKS → Benchmarking</a> covers LLM inference
 only (Inference Perf: TTFT, ITL, TPS); this repo covers the agent side.</p>
 <h2>Quick start</h2>
@@ -193,11 +193,11 @@ terraform destroy                   # when you are done: removes everything this
 <td>done</td>
 </tr>
 <tr>
-<td>1. Review Substrate code (read only): <a href="docs/substrate-review.md">docs/substrate-review.md</a></td>
+<td>1. Review Substrate code (read only): <a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-agent-benchmarking/docs/substrate-review.md">docs/substrate-review.md</a></td>
 <td>done</td>
 </tr>
 <tr>
-<td>2. Review eks-agent-substrate (read only): <a href="docs/platform-review.md">docs/platform-review.md</a>; used as a reference</td>
+<td>2. Review eks-agent-substrate (read only): <a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-agent-benchmarking/docs/platform-review.md">docs/platform-review.md</a>; used as a reference</td>
 <td>done</td>
 </tr>
 <tr>
