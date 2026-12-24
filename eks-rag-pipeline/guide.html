@@ -2113,11 +2113,11 @@ figure.shot figcaption{padding:10px 14px 12px;border-top:1px solid var(--border)
 </thead>
 <tbody>
 <tr class="odd">
-<td><a href="k8s/gpu-sharing/nvdp-time-slicing-values.yaml"><code>k8s/gpu-sharing/nvdp-time-slicing-values.yaml</code></a></td>
+<td><a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/k8s/gpu-sharing/nvdp-time-slicing-values.yaml"><code>k8s/gpu-sharing/nvdp-time-slicing-values.yaml</code></a></td>
 <td>NVIDIA device plugin: <code>timeSlicing</code> with <code>replicas: 3</code>, so each GPU is advertised as 3</td>
 </tr>
 <tr class="even">
-<td><a href="k8s/gpu-sharing/llm-shared-gpu-patch.yaml"><code>k8s/gpu-sharing/llm-shared-gpu-patch.yaml</code></a></td>
+<td><a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/k8s/gpu-sharing/llm-shared-gpu-patch.yaml"><code>k8s/gpu-sharing/llm-shared-gpu-patch.yaml</code></a></td>
 <td>Qwen: <code>--gpu-memory-utilization</code> 0.85 → <strong>0.60</strong>; requests 3 CPU / 10 GiB → <strong>2 CPU / 6 GiB</strong>; anti-affinity: <strong>one Qwen per GPU node</strong></td>
 </tr>
 </tbody>
@@ -2276,7 +2276,7 @@ Name:               ip-10-0-150-139.ec2.internal
 <blockquote>
 <p><strong>Why:</strong> every chunk, and later every question, has to become 384 numbers. The <strong>embedder</strong> does that: <code>BAAI/bge-small-en-v1.5</code> served by vLLM in each GPU's second slice. It's the same vLLM image as Qwen, already on the nodes, so it starts in under a minute.</p>
 </blockquote>
-<p><a href="k8s/models/01-embedder.yaml"><code>k8s/models/01-embedder.yaml</code></a> in a new <code>rag</code> namespace (<a href="k8s/00-namespace.yaml"><code>k8s/00-namespace.yaml</code></a>):</p>
+<p><a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/k8s/models/01-embedder.yaml"><code>k8s/models/01-embedder.yaml</code></a> in a new <code>rag</code> namespace (<a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/k8s/00-namespace.yaml"><code>k8s/00-namespace.yaml</code></a>):</p>
 <table>
 <thead>
 <tr class="header">
@@ -2423,7 +2423,7 @@ vector length: 1.0</code></pre>
 <blockquote>
 <p><strong>Why:</strong> Step 2 showed embeddings are rough: "Milo goes for a walk" beat "My dog loves meat" for <em>"What does Milo eat?"</em> just because it shares the word <em>Milo</em>. The <strong>reranker</strong> reads the question and each chunk <strong>together</strong> and scores how well the chunk answers it. It runs in each GPU's third slice.</p>
 </blockquote>
-<p><a href="k8s/models/02-reranker.yaml"><code>k8s/models/02-reranker.yaml</code></a> is the embedder's manifest with a different model:</p>
+<p><a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/k8s/models/02-reranker.yaml"><code>k8s/models/02-reranker.yaml</code></a> is the embedder's manifest with a different model:</p>
 <table>
 <thead>
 <tr class="header">
@@ -2613,7 +2613,7 @@ model: bge-reranker | prompt_tokens: 64 | time: 0.051 s
 <figcaption>One template, one stack: storage, events, image repositories, and the IAM roles that Pod Identity hands to the two ServiceAccounts.</figcaption>
 </figure>
 
-<p><a href="cfn/rag-storage.yaml"><code>cfn/rag-storage.yaml</code></a>, stack <code>ai-inference-gpu-rag-storage</code>:</p>
+<p><a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/cfn/rag-storage.yaml"><code>cfn/rag-storage.yaml</code></a>, stack <code>ai-inference-gpu-rag-storage</code>:</p>
 <table>
 <thead>
 <tr class="header">
@@ -2715,7 +2715,7 @@ tags (bucket and index): auto-delete=never, project=eks-rag-pipeline</code></pre
 <blockquote>
 <p><strong>Why:</strong> RAG answers only from what's in the documents, so test documents should have facts the model can't know (Milo's food, the café's hours) and leave some questions <strong>unanswerable</strong> (Milo's favourite toy), so grounding can be tested. Headings (<code>## Food</code>) give every chunk a <strong>section</strong> label.</p>
 </blockquote>
-<p>Plain-text files in <a href="docs/"><code>docs/</code></a>:</p>
+<p>Plain-text files in <a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/docs/"><code>docs/</code></a>:</p>
 <table>
 <thead>
 <tr class="header">
@@ -2961,19 +2961,19 @@ riverside-dog-park.txt   TOTAL             453 tokens</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<td><a href="indexer/indexer.py"><code>indexer/indexer.py</code></a></td>
+<td><a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/indexer/indexer.py"><code>indexer/indexer.py</code></a></td>
 <td>The indexer (Python, boto3 only, ~200 lines)</td>
 </tr>
 <tr class="even">
-<td><a href="indexer/Dockerfile"><code>indexer/Dockerfile</code></a></td>
+<td><a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/indexer/Dockerfile"><code>indexer/Dockerfile</code></a></td>
 <td><code>python:3.12-slim</code>, non-root user, no open port</td>
 </tr>
 <tr class="odd">
-<td><a href="k8s/indexer/rag-indexer.yaml"><code>k8s/indexer/rag-indexer.yaml</code></a></td>
+<td><a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/k8s/indexer/rag-indexer.yaml"><code>k8s/indexer/rag-indexer.yaml</code></a></td>
 <td>ServiceAccount <code>rag-indexer</code> + Deployment</td>
 </tr>
 <tr class="even">
-<td><a href="cfn/rag-storage.yaml"><code>cfn/rag-storage.yaml</code></a></td>
+<td><a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/cfn/rag-storage.yaml"><code>cfn/rag-storage.yaml</code></a></td>
 <td>Updated: events, queues, ECR repository, SQS permission for the indexer role</td>
 </tr>
 </tbody>
@@ -3058,7 +3058,7 @@ UPDATE_COMPLETE</code></pre>
 <p><strong>Note:</strong> these counts are 2 lower than in Step 5. <code>/tokenize</code> adds the model's start and end markers (<code>[CLS]</code>, <code>[SEP]</code>) by default; the indexer counts only the text.</p>
 </blockquote>
 <h2 id="test-it-upload-a-new-file">Test it: upload a new file</h2>
-<p>Add <a href="docs/elm-street-vet.txt"><code>docs/elm-street-vet.txt</code></a>, the clinic where Milo sees Dr. Rivera:</p>
+<p>Add <a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/docs/elm-street-vet.txt"><code>docs/elm-street-vet.txt</code></a>, the clinic where Milo sees Dr. Rivera:</p>
 <div class="sourceCode" id="cb41"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="ex">aws</span> s3 cp docs/elm-street-vet.txt s3://rag-documents-<span class="op">&lt;</span>account<span class="op">&gt;</span>-us-east-1/ <span class="at">--content-type</span> <span class="st">&quot;text/plain; charset=utf-8&quot;</span></span></code></pre></div>
 <pre class="text"><code>16:56:33 event  Object Created: elm-street-vet.txt
 16:56:34   elm-street-vet.txt#1   Opening hours     52 tokens
@@ -3228,23 +3228,23 @@ dead-letter queue: 0 messages</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<td><a href="rag-api/main.py"><code>rag-api/main.py</code></a></td>
+<td><a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/rag-api/main.py"><code>rag-api/main.py</code></a></td>
 <td>FastAPI app: embed → <code>QueryVectors</code> → rerank → prompt → Qwen</td>
 </tr>
 <tr class="even">
-<td><a href="k8s/rag-api/rag-api.yaml"><code>k8s/rag-api/rag-api.yaml</code></a></td>
+<td><a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/k8s/rag-api/rag-api.yaml"><code>k8s/rag-api/rag-api.yaml</code></a></td>
 <td>ServiceAccount <code>rag-api</code>, Deployment (2 replicas), ClusterIP Service, PodDisruptionBudget</td>
 </tr>
 <tr class="odd">
-<td><a href="k8s/llm/llm-qwen-3b-patch.yaml"><code>k8s/llm/llm-qwen-3b-patch.yaml</code></a></td>
+<td><a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/k8s/llm/llm-qwen-3b-patch.yaml"><code>k8s/llm/llm-qwen-3b-patch.yaml</code></a></td>
 <td>Shared LLM upgrade: Qwen2.5-0.5B → <strong>Qwen2.5-3B</strong> (same 60% GPU slice)</td>
 </tr>
 <tr class="even">
-<td><a href="k8s/llm/chat-api-model-patch.yaml"><code>k8s/llm/chat-api-model-patch.yaml</code></a></td>
+<td><a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/k8s/llm/chat-api-model-patch.yaml"><code>k8s/llm/chat-api-model-patch.yaml</code></a></td>
 <td>The EKS guide's chat-api follows the new model name</td>
 </tr>
 <tr class="odd">
-<td><a href="cfn/rag-storage.yaml"><code>cfn/rag-storage.yaml</code></a></td>
+<td><a href="https://github.com/patel0ankur/ai-infra-gpu/blob/main/eks-rag-pipeline/cfn/rag-storage.yaml"><code>cfn/rag-storage.yaml</code></a></td>
 <td>Updated: ECR repository <code>rag-api</code></td>
 </tr>
 </tbody>

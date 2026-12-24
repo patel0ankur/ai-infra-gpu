@@ -1,6 +1,6 @@
 # RAG pipeline on Amazon EKS GPUs with Amazon S3 Vectors
 
-**Step-by-step guide with diagrams and real results:** open [guide.html](guide.html) in a browser.
+**Step-by-step guide with diagrams and real results:** [open the guide](https://patel0ankur.github.io/ai-infra-gpu/eks-rag-pipeline/guide.html).
 
 Answer questions from your own documents with Retrieval-Augmented Generation (RAG):
 

@@ -23,6 +23,7 @@ import tempfile
 
 SRC_ROOT = pathlib.Path(__file__).resolve().parent            # .../AI_Infra_GPU/guide-src
 ROOT = SRC_ROOT.parent
+REPO = "https://github.com/patel0ankur/ai-infra-gpu/blob/main/"   # project-file links open on GitHub
 ICONS = SRC_ROOT / "shared" / "icons"
 
 # Each part: file key, nav title, subtitle, regex for the "# " headings it owns, nav group, summary, mini-map parts
@@ -80,11 +81,11 @@ DLAMI_PAGES = [
 
 GUIDES = {
     "eks": dict(
-        src="eks", out={"eks-gpu-llm-inference/guide.html": {"eks-gpu-llm-inference/": ""}},
+        src="eks", out={"eks-gpu-llm-inference/guide.html": {"eks-gpu-llm-inference/": REPO + "eks-gpu-llm-inference/"}},
         title="Serve an LLM on EKS GPUs behind Envoy Gateway", brand="EKS GPU LLM Guide", pages=EKS_PAGES,
         js_replace={'var GLOSS_PAGE = "08-reference.html"': 'var GLOSS_PAGE = ""'}, meta={}),
     "rag": dict(
-        src="rag", out={"eks-rag-pipeline/guide.html": {"eks-rag-pipeline/": ""}},
+        src="rag", out={"eks-rag-pipeline/guide.html": {"eks-rag-pipeline/": REPO + "eks-rag-pipeline/"}},
         title="Build a RAG Pipeline on EKS GPUs", brand="EKS RAG Pipeline Guide", pages=RAG_PAGES,
         js_replace={},
         meta={"brand": "EKS RAG Pipeline Guide", "topicLabel": "Concept",
