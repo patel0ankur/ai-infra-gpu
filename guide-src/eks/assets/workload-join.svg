@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 360" class="wj-svg" role="img" aria-labelledby="wj-title wj-desc" font-family="IBM Plex Sans, system-ui, sans-serif">
+<title id="wj-title">Joining GPU metrics and vLLM metrics per Pod</title>
+<desc id="wj-desc">DCGM Exporter reads kubelet's pod-resources API to learn which Pod holds each GPU, so every GPU series carries namespace, pod and node labels along with the GPU's UUID and model. The vLLM PodMonitor gives every vLLM series the same namespace, pod and node labels. Because both share the pod label, PromQL can join them, for example output tokens per second divided by GPU power gives tokens per joule for each Pod. The labels form a chain from the physical GPU to the node, the Pod, the namespace and the application or team, which is used for chargeback and capacity planning.</desc>
+<style>
+.wj-svg{--w-fg:var(--fg,#0F172A);--w-muted:var(--muted,#475569);--w-bg:var(--bg,#FFFFFF);--w-card:var(--surface,#F8FAFC);--w-border:var(--border,#CBD5E1);--w-accent:var(--accent,#16A34A)}
+.wj-svg text{fill:var(--w-fg);font-size:12px}
+.wj-svg .h{font-weight:600;font-size:13px}
+.wj-svg .t{font-weight:600;font-size:12.5px}
+.wj-svg .s{fill:var(--w-muted);font-size:11px}
+.wj-svg .mono{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--w-muted)}
+.wj-svg .mono-a{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--w-accent);font-weight:600}
+.wj-svg .grp{fill:var(--w-card);stroke:var(--w-border);stroke-width:1}
+.wj-svg .card{fill:var(--w-bg);stroke:var(--w-border);stroke-width:1}
+.wj-svg .key{fill:var(--w-bg);stroke:var(--w-accent);stroke-width:1.75}
+.wj-svg .flow{fill:none;stroke:var(--w-accent);stroke-width:2.25}
+.wj-svg .ctl{fill:none;stroke:var(--w-muted);stroke-width:1.5;stroke-dasharray:5 4}
+.wj-svg .chip{fill:var(--w-card);stroke:var(--w-border);stroke-width:1}
+.wj-svg .chip-a{fill:var(--w-bg);stroke:var(--w-accent);stroke-width:1.5}
+</style>
+<defs>
+<marker id="wj-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--w-accent)"/></marker>
+<marker id="wj-ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--w-muted)"/></marker>
+</defs>
+
+<!-- DCGM series -->
+<g transform="translate(20 20)">
+  <rect width="430" height="118" rx="8" class="card"/>
+  <image class="inv" href="icons/ui-gpu.svg" x="14" y="12" width="26" height="26"/>
+  <text x="48" y="24" class="h">GPU metrics (DCGM Exporter)</text>
+  <text x="48" y="39" class="s">who holds the GPU: kubelet's pod-resources API</text>
+  <text x="14" y="64" class="mono">DCGM_FI_DEV_BOARD_POWER_WATTS{</text>
+  <text x="24" y="80" class="mono">UUID="GPU-1ed2…", modelName="NVIDIA A10G",</text>
+  <text x="24" y="96" class="mono-a">namespace="ai", pod="llm-…5gv4l", node="ip-10-0-112-193"</text>
+  <text x="14" y="112" class="mono">} 187</text>
+</g>
+
+<!-- vLLM series -->
+<g transform="translate(20 152)">
+  <rect width="430" height="102" rx="8" class="card"/>
+  <image class="inv" href="icons/k8s-pod.svg" x="14" y="12" width="26" height="26"/>
+  <text x="48" y="24" class="h">Model-server metrics (vLLM PodMonitor)</text>
+  <text x="48" y="39" class="s">labels added by Prometheus from the scraped Pod</text>
+  <text x="14" y="64" class="mono">vllm:generation_tokens_total{model_name="qwen2.5-0.5b-instruct",</text>
+  <text x="24" y="80" class="mono-a">namespace="ai", pod="llm-…5gv4l", node="ip-10-0-112-193"</text>
+  <text x="14" y="96" class="mono">} 1.2e6</text>
+</g>
+
+<!-- Join -->
+<path d="M450 79H492V203H450" class="flow"/>
+<path d="M492 141H534" class="flow" marker-end="url(#wj-ah)"/>
+<g transform="translate(536 70)">
+  <rect width="300" height="142" rx="8" class="key"/>
+  <text x="14" y="24" class="h">Join on the shared pod label</text>
+  <text x="14" y="48" class="mono">sum by (pod) (rate(vllm:generation_</text>
+  <text x="14" y="62" class="mono">  tokens_total[1m]))</text>
+  <text x="14" y="78" class="mono-a">  / on (pod)</text>
+  <text x="14" y="94" class="mono">sum by (pod) (DCGM_FI_DEV_</text>
+  <text x="14" y="108" class="mono">  BOARD_POWER_WATTS)</text>
+  <text x="14" y="130" class="s">= output tokens per joule, per Pod</text>
+</g>
+<path d="M836 141H878" class="flow" marker-end="url(#wj-ah)"/>
+<g transform="translate(880 70)">
+  <rect width="200" height="142" rx="8" class="card"/>
+  <text x="14" y="24" class="t">Per-Pod answers</text>
+  <text x="14" y="48" class="s">tokens per joule</text>
+  <text x="14" y="66" class="s">GPU busy vs tokens/s</text>
+  <text x="14" y="84" class="s">GPU memory by workload</text>
+  <text x="14" y="102" class="s">which Pod is on which GPU</text>
+  <text x="14" y="126" class="s">→ Workload dashboard</text>
+</g>
+
+<!-- Label chain -->
+<g transform="translate(20 274)">
+  <rect width="1060" height="70" rx="8" class="grp"/>
+  <text x="14" y="22" class="t">From the hardware to the bill</text>
+  <g transform="translate(14 32)">
+    <rect width="150" height="28" rx="14" class="chip"/><text x="75" y="18" text-anchor="middle" class="mono">GPU · UUID</text>
+    <path d="M150 14H176" class="flow" marker-end="url(#wj-ah)"/>
+    <rect x="178" width="150" height="28" rx="14" class="chip"/><text x="253" y="18" text-anchor="middle" class="mono">node</text>
+    <path d="M328 14H354" class="flow" marker-end="url(#wj-ah)"/>
+    <rect x="356" width="150" height="28" rx="14" class="chip-a"/><text x="431" y="18" text-anchor="middle" class="mono-a">pod</text>
+    <path d="M506 14H532" class="flow" marker-end="url(#wj-ah)"/>
+    <rect x="534" width="150" height="28" rx="14" class="chip"/><text x="609" y="18" text-anchor="middle" class="mono">namespace</text>
+    <path d="M684 14H710" class="flow" marker-end="url(#wj-ah)"/>
+    <rect x="712" width="150" height="28" rx="14" class="chip"/><text x="787" y="18" text-anchor="middle" class="mono">app / team</text>
+    <text x="880" y="12" class="s">chargeback, capacity</text>
+    <text x="880" y="26" class="s">planning, right-sizing</text>
+  </g>
+</g>
+</svg>

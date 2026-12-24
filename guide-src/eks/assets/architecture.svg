@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 876" class="arch-svg" role="img" aria-labelledby="arch-title arch-desc" font-family="IBM Plex Sans, system-ui, sans-serif">
+<title id="arch-title">Architecture: LLM inference on Amazon EKS GPUs behind Envoy Gateway</title>
+<desc id="arch-desc">A client on an allowed IP reaches an internet gateway and a Network Load Balancer in public subnets. The NLB sends TCP traffic to the Envoy public gateway Pods in the EKS cluster. Envoy routes to the chat-api Pods, which call an internal Envoy gateway that balances requests across two vLLM replicas, each on its own NVIDIA A10G GPU node. A monitoring stack (Prometheus, Grafana, Alertmanager) runs on the system nodes and scrapes vLLM, a DCGM Exporter on each GPU node, and the Envoy Pods. Managed services: EKS control plane, ECR, IAM, KMS, CloudWatch Logs and CloudFormation.</desc>
+<style>
+.arch-svg{--a-fg:var(--fg,#0F172A);--a-muted:var(--muted,#475569);--a-bg:var(--bg,#FFFFFF);--a-card:var(--surface,#F8FAFC);--a-border:var(--border,#CBD5E1);--a-accent:var(--accent,#16A34A);--a-cloud:var(--arch-cloud,#232F3E)}
+.arch-svg text{fill:var(--a-fg);font-size:12px}
+.arch-svg .h{font-weight:600;font-size:13px}
+.arch-svg .t{font-weight:600;font-size:12.5px}
+.arch-svg .s{fill:var(--a-muted);font-size:11px}
+.arch-svg .halo{paint-order:stroke;stroke:var(--a-bg);stroke-width:4px;stroke-linejoin:round}
+.arch-svg .card{fill:var(--a-bg);stroke:var(--a-border);stroke-width:1}
+.arch-svg .ng{fill:var(--a-card);stroke:var(--a-border);stroke-width:1}
+.arch-svg .flow{fill:none;stroke:var(--a-accent);stroke-width:2.25}
+.arch-svg .ctl{fill:none;stroke:var(--a-muted);stroke-width:1.5;stroke-dasharray:5 4}
+.arch-svg .badge{fill:var(--a-accent)}
+.arch-svg .badge-t{fill:#FFFFFF;font-weight:700;font-size:11px}
+.arch-svg .hop rect{transition:stroke .15s}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--a-accent)"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--a-muted)"/></marker>
+</defs>
+
+<!-- ===== Client + legend ===== -->
+<image class="inv" href="icons/user.svg" x="61" y="312" width="48" height="48"/>
+<text x="85" y="378" text-anchor="middle" class="t">Client</text>
+<text x="85" y="393" text-anchor="middle" class="s">allowed IP only</text>
+<text x="85" y="416" text-anchor="middle" class="s">or bypass URL</text>
+<text x="85" y="430" text-anchor="middle" class="s">127.0.0.1:8080</text>
+<text x="85" y="444" text-anchor="middle" class="s">(port-forward)</text>
+
+<g transform="translate(16 572)">
+<rect width="146" height="136" rx="8" class="card"/>
+<text x="12" y="22" class="t">Legend</text>
+<path d="M12 44h40" class="flow" marker-end="url(#ah)"/><text x="60" y="48" class="s">request path</text>
+<circle cx="21" cy="70" r="9" class="badge"/><text x="21" y="74" text-anchor="middle" class="badge-t">1</text><text x="38" y="74" class="s">hop order</text>
+<path d="M12 96h40" class="ctl" marker-end="url(#ahc)"/><text x="60" y="100" class="s">configures</text>
+<text x="12" y="124" class="s">not in request path</text>
+</g>
+
+<!-- ===== AWS Cloud ===== -->
+<rect x="170" y="16" width="1054" height="844" fill="none" style="stroke:var(--a-cloud)" stroke-width="1.5"/>
+<image href="icons/grp-aws-cloud-logo.svg" x="170" y="16" width="32" height="32"/>
+<text x="212" y="37" class="h">AWS Cloud</text>
+
+<!-- Region -->
+<rect x="186" y="60" width="1022" height="784" fill="none" stroke="#00A4A6" stroke-width="1.5" stroke-dasharray="6 4"/>
+<image href="icons/grp-region.svg" x="186" y="60" width="32" height="32"/>
+<text x="228" y="81" class="h">Region · us-east-1 · 3 Availability Zones</text>
+
+<!-- VPC -->
+<rect x="204" y="104" width="740" height="724" fill="none" stroke="#8C4FFF" stroke-width="1.5"/>
+<image href="icons/grp-virtual-private-cloud-vpc.svg" x="204" y="104" width="32" height="32"/>
+<text x="246" y="125" class="h">VPC · 10.0.0.0/16</text>
+
+<!-- Public subnets -->
+<rect x="244" y="148" width="150" height="664" fill="#7AA116" fill-opacity=".07" stroke="#7AA116" stroke-width="1"/>
+<image href="icons/grp-public-subnet.svg" x="244" y="148" width="32" height="32"/>
+<text x="284" y="165" class="t">Public subnets</text>
+<text x="284" y="179" class="s">3 × /20 · one per AZ</text>
+
+<image href="icons/nlb.svg" x="295" y="312" width="48" height="48"/>
+<text x="319" y="378" text-anchor="middle" class="t">Network LB · L4</text>
+<text x="319" y="393" text-anchor="middle" class="s">TCP :80</text>
+<text x="319" y="407" text-anchor="middle" class="s">SG = your IP only</text>
+<text x="319" y="421" text-anchor="middle" class="s">targets = Envoy Pod IPs</text>
+
+<image href="icons/nat.svg" x="295" y="680" width="48" height="48"/>
+<text x="319" y="746" text-anchor="middle" class="t">NAT gateway</text>
+<text x="319" y="761" text-anchor="middle" class="s">outbound only:</text>
+<text x="319" y="775" text-anchor="middle" class="s">image + model pulls</text>
+
+<!-- Private subnets -->
+<rect x="412" y="148" width="516" height="664" fill="#00A4A6" fill-opacity=".06" stroke="#00A4A6" stroke-width="1"/>
+<image href="icons/grp-private-subnet.svg" x="412" y="148" width="32" height="32"/>
+<text x="452" y="165" class="t">Private subnets</text>
+<text x="452" y="179" class="s">3 × /19 · all nodes and Pods</text>
+
+<!-- EKS cluster -->
+<rect x="428" y="196" width="484" height="600" rx="6" style="fill:var(--a-bg)" stroke="#ED7100" stroke-width="1.5"/>
+<image href="icons/eks.svg" x="428" y="196" width="32" height="32"/>
+<text x="470" y="216" class="h">Amazon EKS · cluster ai-inference-gpu</text>
+
+<!-- System node group -->
+<rect x="444" y="240" width="452" height="312" rx="6" class="ng"/>
+<image href="icons/ec2.svg" x="452" y="248" width="24" height="24"/>
+<text x="484" y="265" class="t">System node group</text>
+<text x="888" y="265" text-anchor="end" class="s">2 × m6i.large · CPU</text>
+
+<g class="hop">
+<rect x="460" y="282" width="124" height="108" rx="8" class="card"/>
+<image href="icons/envoy.svg" x="469" y="292" width="30" height="30"/>
+<text x="506" y="304" class="t">Envoy</text><text x="506" y="319" class="t">public-gw</text>
+<text x="470" y="346" class="s">2 Pods · Layer 7</text>
+<text x="470" y="361" class="s">rate limit 20 req/s</text>
+<text x="470" y="376" class="s">/v1/ask · /healthz</text>
+</g>
+<g class="hop">
+<rect x="612" y="282" width="124" height="108" rx="8" class="card"/>
+<image href="icons/k8s-pod.svg" x="621" y="292" width="30" height="30"/>
+<text x="658" y="304" class="t">chat-api</text><text x="658" y="319" class="s">FastAPI app</text>
+<text x="622" y="346" class="s">2 Pods · image: ECR</text>
+<text x="622" y="361" class="s">validates · limits</text>
+<text x="622" y="376" class="s">holds the LLM key</text>
+</g>
+<g class="hop">
+<rect x="764" y="282" width="124" height="108" rx="8" class="card"/>
+<image href="icons/envoy.svg" x="773" y="292" width="30" height="30"/>
+<text x="810" y="304" class="t">Envoy</text><text x="810" y="319" class="t">llm-gw</text>
+<text x="774" y="346" class="s">2 Pods · ClusterIP</text>
+<text x="774" y="361" class="s">least-request</text>
+<text x="774" y="376" class="s">outlier ejection</text>
+</g>
+
+<!-- controllers -->
+<rect x="460" y="404" width="170" height="58" rx="8" class="card" stroke-dasharray="4 3"/>
+<image href="icons/k8s-deploy.svg" x="468" y="414" width="26" height="26"/>
+<text x="502" y="427" class="t">AWS LB Controller</text>
+<text x="502" y="442" class="s">creates the NLB</text>
+<rect x="646" y="404" width="170" height="58" rx="8" class="card" stroke-dasharray="4 3"/>
+<image href="icons/k8s-deploy.svg" x="654" y="414" width="26" height="26"/>
+<text x="688" y="427" class="t">Envoy Gateway</text>
+<text x="688" y="442" class="s">Gateway API → Envoy</text>
+
+
+<!-- monitoring (not in the request path) -->
+<rect x="460" y="476" width="356" height="62" rx="8" class="card" stroke-dasharray="4 3"/>
+<image href="icons/cloudwatch.svg" x="468" y="486" width="26" height="26"/>
+<text x="502" y="496" class="t">Monitoring</text>
+<text x="502" y="511" class="s">Prometheus · Grafana (3 dashboards) · Alertmanager</text>
+<text x="502" y="525" class="s">scrapes vLLM, DCGM and Envoy every 15 s</text>
+
+<!-- GPU node group -->
+<rect x="444" y="566" width="452" height="214" rx="6" class="ng"/>
+<image href="icons/ec2.svg" x="452" y="574" width="24" height="24"/>
+<text x="484" y="591" class="t">GPU node group</text>
+<text x="484" y="605" class="s">2 × g5.xlarge · tainted</text>
+
+<g class="hop">
+<rect x="460" y="616" width="200" height="104" rx="8" class="card"/>
+<image href="icons/vllm.png" x="472" y="628" width="36" height="36"/>
+<text x="518" y="642" class="t">vLLM replica 1</text>
+<text x="518" y="657" class="s">Qwen2.5-0.5B</text>
+<text x="518" y="672" class="s">1 × NVIDIA A10G · AZ 1a</text>
+<text x="472" y="704" class="s">ClusterIP :8000 · API key</text>
+</g>
+<g class="hop">
+<rect x="676" y="616" width="200" height="104" rx="8" class="card"/>
+<image href="icons/vllm.png" x="688" y="628" width="36" height="36"/>
+<text x="734" y="642" class="t">vLLM replica 2</text>
+<text x="734" y="657" class="s">Qwen2.5-0.5B</text>
+<text x="734" y="672" class="s">1 × NVIDIA A10G · AZ 1c</text>
+<text x="688" y="704" class="s">ClusterIP :8000 · API key</text>
+</g>
+<image href="icons/k8s-ds.svg" x="460" y="732" width="26" height="26"/>
+<text x="494" y="744" class="s">NVIDIA device plugin (DaemonSet)</text>
+<text x="494" y="758" class="s">makes nvidia.com/gpu schedulable</text>
+<image href="icons/k8s-ds.svg" x="702" y="732" width="26" height="26"/>
+<text x="736" y="744" class="s"><tspan style="font-weight:600;fill:var(--a-fg)">DCGM Exporter</tspan> (DaemonSet)</text>
+<text x="736" y="758" class="s">GPU metrics on :9400</text>
+
+<!-- ===== Managed services ===== -->
+<rect x="962" y="104" width="230" height="724" rx="8" class="ng"/>
+<text x="978" y="128" class="h">Managed services</text>
+<text x="978" y="143" class="s">outside the VPC · not in request path</text>
+<g transform="translate(978 162)"><image href="icons/eks.svg" width="40" height="40"/><text x="52" y="15" class="t">EKS control plane</text><text x="52" y="30" class="s">Kubernetes API · etcd</text><text x="52" y="44" class="s">public API: your IP only</text></g>
+<g transform="translate(978 258)"><image href="icons/ecr.svg" width="40" height="40"/><text x="52" y="15" class="t">Amazon ECR</text><text x="52" y="30" class="s">chat-api image</text></g>
+<g transform="translate(978 354)"><image href="icons/iam.svg" width="40" height="40"/><text x="52" y="15" class="t">IAM</text><text x="52" y="30" class="s">Pod Identity role</text><text x="52" y="44" class="s">for the LB Controller</text></g>
+<g transform="translate(978 450)"><image href="icons/kms.svg" width="40" height="40"/><text x="52" y="15" class="t">AWS KMS</text><text x="52" y="30" class="s">encrypts K8s Secrets</text></g>
+<g transform="translate(978 546)"><image href="icons/cloudwatch.svg" width="40" height="40"/><text x="52" y="15" class="t">CloudWatch Logs</text><text x="52" y="30" class="s">API · audit · authenticator</text></g>
+<g transform="translate(978 642)"><image href="icons/cloudformation.svg" width="40" height="40"/><text x="52" y="15" class="t">CloudFormation</text><text x="52" y="30" class="s">2 stacks: cluster,</text><text x="52" y="44" class="s">add-on IAM</text></g>
+
+<!-- Internet gateway (on the VPC edge) -->
+<image href="icons/igw.svg" x="184" y="316" width="40" height="40"/>
+<text x="204" y="300" text-anchor="middle" class="s halo">Internet gateway</text>
+
+<!-- ===== Request path ===== -->
+<path d="M112 336H180" class="flow" marker-end="url(#ah)"/>
+<path d="M228 336H291" class="flow" marker-end="url(#ah)"/>
+<path d="M347 336H456" class="flow" marker-end="url(#ah)"/>
+<path d="M586 336H608" class="flow" marker-end="url(#ah)"/>
+<path d="M738 336H760" class="flow" marker-end="url(#ah)"/>
+<path d="M852 392V612" class="flow" marker-end="url(#ah)"/>
+<path d="M852 559H620V612" class="flow" marker-end="url(#ah)"/>
+<!-- control path: LB Controller provisions the NLB -->
+<path d="M458 433H319V428" class="ctl" marker-end="url(#ahc)"/>
+<text x="352" y="450" class="s halo">provisions</text>
+
+<g>
+<circle cx="146" cy="336" r="10" class="badge"/><text x="146" y="340" text-anchor="middle" class="badge-t">1</text>
+<circle cx="372" cy="336" r="10" class="badge"/><text x="372" y="340" text-anchor="middle" class="badge-t">2</text>
+<circle cx="598" cy="312" r="10" class="badge"/><text x="598" y="316" text-anchor="middle" class="badge-t">3</text>
+<circle cx="750" cy="312" r="10" class="badge"/><text x="750" y="316" text-anchor="middle" class="badge-t">4</text>
+<circle cx="852" cy="440" r="10" class="badge"/><text x="852" y="444" text-anchor="middle" class="badge-t">5</text>
+</g>
+</svg>

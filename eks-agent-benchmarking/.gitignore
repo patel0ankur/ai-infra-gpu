@@ -1,0 +1,10 @@
+third_party/*
+!third_party/README.md
+*.tfstate*
+results/**/raw/
+__pycache__/
+.terraform/
+*.tfstate*
+*.tfplan
+*.auto.tfvars
+terraform/tfplan

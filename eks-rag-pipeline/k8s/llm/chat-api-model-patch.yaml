@@ -1,0 +1,8 @@
+# chat-api (EKS guide app, namespace ai) asks vLLM for a model by name: follow the 3B upgrade.
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          env:
+            - {name: LLM_MODEL, value: qwen2.5-3b-instruct}

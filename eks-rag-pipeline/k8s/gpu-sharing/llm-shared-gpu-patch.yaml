@@ -1,0 +1,24 @@
+# Patch for the vLLM Deployment "llm" (namespace ai) from the eks-gpu-llm-inference repo,
+# so Qwen shares each GPU with the RAG embedder and reranker. The original manifest is unchanged.
+#   kubectl -n ai patch deployment llm --type strategic --patch-file k8s/gpu-sharing/llm-shared-gpu-patch.yaml
+# Undo: re-apply eks-gpu-llm-inference/k8s/gpu/01-llm-vllm.yaml
+spec:
+  template:
+    spec:
+      affinity:                                  # with time-slicing a node offers 3 GPU slices:
+        podAntiAffinity:                         # never put two Qwen replicas on the same GPU
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector: {matchLabels: {app: llm}}
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: vllm
+          args:                                  # full list (a patch replaces the args list)
+            - Qwen/Qwen2.5-0.5B-Instruct
+            - --served-model-name=qwen2.5-0.5b-instruct
+            - --host=0.0.0.0
+            - --port=8000
+            - --max-model-len=4096
+            - --gpu-memory-utilization=0.60      # was 0.85: leaves room for embedder + reranker
+          resources:
+            requests: {cpu: "2", memory: 6Gi}    # was 3 CPU / 10Gi: leaves room on the 4 vCPU / 16 GiB node
+            limits: {nvidia.com/gpu: 1, memory: 10Gi}   # now 1 of 3 time-sliced slices

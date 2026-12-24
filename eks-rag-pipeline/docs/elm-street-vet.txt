@@ -1,0 +1,13 @@
+# Elm Street Vet Clinic
+
+## Opening hours
+The Elm Street Vet Clinic is open Monday to Friday from 8 in the morning to 7 in the evening, and on Saturday from 9 to 1. It is closed on Sundays. For emergencies outside these hours, call the 24-hour animal hospital on River Road.
+
+## Vets
+Dr. Rivera looks after dogs and cats and has worked at the clinic for twelve years. Dr. Chen is the clinic's dental specialist and cleans teeth on Tuesdays and Thursdays. Every new patient gets a free first check-up.
+
+## Prices
+A normal check-up costs 55 dollars. A yearly vaccine package for dogs costs 90 dollars. Teeth cleaning costs 180 dollars and needs an appointment two weeks ahead. Microchipping costs 40 dollars.
+
+## Visiting tips
+Bring your dog on a lead and bring its vaccine card. Do not feed your dog in the two hours before a visit, in case it needs a sedative. Nervous dogs can wait in the quiet room next to the reception desk.

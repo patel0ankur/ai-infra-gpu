@@ -1,0 +1,18 @@
+# Patch for the vLLM Deployment "llm" (namespace ai): Qwen2.5-0.5B -> Qwen2.5-3B-Instruct.
+# 0.5B misread correct passages ("closed on Mondays" -> "open on Monday"); 3B reads and cites reliably.
+# Same GPU slice and memory share as Step 1 (0.60 of the A10G = 13.8 GB; 3B weights are ~6 GB).
+#   kubectl -n ai patch deployment llm --type strategic --patch-file k8s/llm/llm-qwen-3b-patch.yaml
+#   kubectl -n ai patch deployment chat-api --type strategic --patch-file k8s/llm/chat-api-model-patch.yaml
+# Undo: re-apply k8s/gpu-sharing/llm-shared-gpu-patch.yaml (0.5B) and set chat-api LLM_MODEL back.
+spec:
+  template:
+    spec:
+      containers:
+        - name: vllm
+          args:                                  # full list (a patch replaces the args list)
+            - Qwen/Qwen2.5-3B-Instruct
+            - --served-model-name=qwen2.5-3b-instruct
+            - --host=0.0.0.0
+            - --port=8000
+            - --max-model-len=4096
+            - --gpu-memory-utilization=0.60

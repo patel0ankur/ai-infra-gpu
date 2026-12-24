@@ -1,0 +1,95 @@
+# rag-api: question -> embed -> S3 Vectors top-10 -> rerank best 3 -> Qwen -> answer with citations.
+# Rendered with envsubst: RAG_API_IMAGE, AWS_REGION. Internal only (ClusterIP).
+# AWS access: EKS Pod Identity (service account rag-api -> ApiRole: QueryVectors, GetVectors).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rag-api
+  namespace: rag
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-api
+  namespace: rag
+  labels: {app: rag-api}
+spec:
+  replicas: 2                                  # survive one Pod/node loss
+  selector:
+    matchLabels: {app: rag-api}
+  template:
+    metadata:
+      labels: {app: rag-api}
+    spec:
+      serviceAccountName: rag-api
+      nodeSelector: {workload: system}         # CPU nodes; the GPU work is done by the models
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: {matchLabels: {app: rag-api}}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: api
+          image: ${RAG_API_IMAGE}
+          ports:
+            - {name: http, containerPort: 8080}
+          env:
+            - {name: AWS_REGION, value: "${AWS_REGION}"}
+            - {name: VECTOR_BUCKET, value: rag-vectors}
+            - {name: VECTOR_INDEX, value: docs}
+            - {name: EMBEDDER_URL, value: "http://embedder.rag.svc.cluster.local:8000"}
+            - {name: RERANKER_URL, value: "http://reranker.rag.svc.cluster.local:8000"}
+            - {name: LLM_BASE_URL, value: "http://llm-gw.envoy-gateway-system.svc.cluster.local/v1"}   # internal Envoy, like chat-api
+            - {name: RETRIEVE_K, value: "10"}
+            - {name: RERANK_N, value: "3"}
+            - {name: MIN_RERANK_SCORE, value: "0.05"}
+            - {name: LLM_MODEL, value: qwen2.5-3b-instruct}
+            - name: VLLM_API_KEY
+              valueFrom: {secretKeyRef: {name: rag-models-key, key: key}}
+            - name: LLM_API_KEY
+              valueFrom: {secretKeyRef: {name: rag-llm-key, key: key}}
+          resources:
+            requests: {cpu: 100m, memory: 192Mi}
+            limits: {memory: 384Mi}
+          readinessProbe:                      # ready only when embedder, reranker and LLM answer
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 16Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rag-api
+  namespace: rag
+spec:
+  type: ClusterIP                              # internal only: rag-api.rag.svc.cluster.local
+  selector: {app: rag-api}
+  ports:
+    - {name: http, port: 80, targetPort: http}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: rag-api
+  namespace: rag
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: rag-api}

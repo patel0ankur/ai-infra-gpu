@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 430" class="sd-svg" role="img" aria-labelledby="sd-title sd-desc" font-family="IBM Plex Sans, system-ui, sans-serif">
+<title id="sd-title">How Prometheus finds and scrapes the DCGM exporters</title>
+<desc id="sd-desc">The headless Service dcgm-exporter selects the two exporter Pods and lists their IPs in an EndpointSlice. The Prometheus Operator reads the ServiceMonitor, which points at that Service and its port named metrics, and writes scrape config that Prometheus reloads. Prometheus discovers the endpoint IPs from the Kubernetes API and scrapes each exporter Pod directly every 15 seconds.</desc>
+<style>
+.sd-svg{--s-fg:var(--fg,#0F172A);--s-muted:var(--muted,#475569);--s-bg:var(--bg,#FFFFFF);--s-card:var(--surface,#F8FAFC);--s-border:var(--border,#CBD5E1);--s-accent:var(--accent,#16A34A)}
+.sd-svg text{fill:var(--s-fg);font-size:12px}
+.sd-svg .h{font-weight:600;font-size:13px}
+.sd-svg .t{font-weight:600;font-size:12.5px}
+.sd-svg .s{fill:var(--s-muted);font-size:11px}
+.sd-svg .mono{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--s-muted)}
+.sd-svg .mono-a{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--s-accent);font-weight:600}
+.sd-svg .grp{fill:var(--s-card);stroke:var(--s-border);stroke-width:1}
+.sd-svg .card{fill:var(--s-bg);stroke:var(--s-border);stroke-width:1}
+.sd-svg .key{fill:var(--s-bg);stroke:var(--s-accent);stroke-width:1.75}
+.sd-svg .glyph-a{fill:none;stroke:var(--s-accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sd-svg .flow{fill:none;stroke:var(--s-accent);stroke-width:2.25}
+.sd-svg .ctl{fill:none;stroke:var(--s-muted);stroke-width:1.5;stroke-dasharray:5 4}
+.sd-svg .badge{fill:var(--s-accent)}
+.sd-svg .badge-t{fill:#FFFFFF;font-weight:700;font-size:11px}
+</style>
+<defs>
+<marker id="sd-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--s-accent)"/></marker>
+<marker id="sd-ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--s-muted)"/></marker>
+</defs>
+
+<!-- Row labels -->
+<text x="30" y="24" class="s">CONFIG · what to scrape</text>
+<text x="30" y="182" class="s">RUNTIME · namespace monitoring</text>
+
+<!-- ServiceMonitor -->
+<g transform="translate(340 34)">
+  <rect width="210" height="110" rx="8" class="card"/>
+  <text x="16" y="24" class="t">ServiceMonitor</text>
+  <text x="16" y="40" class="s">dcgm-exporter (you apply this)</text>
+  <text x="16" y="64" class="mono">selector: app=dcgm-exporter</text>
+  <text x="16" y="80" class="mono">port: <tspan class="mono-a">metrics</tspan></text>
+  <text x="16" y="96" class="mono">interval: 15s</text>
+</g>
+
+<!-- Prometheus Operator -->
+<g transform="translate(620 34)">
+  <rect width="220" height="110" rx="8" class="card"/>
+  <text x="16" y="24" class="t">Prometheus Operator</text>
+  <text x="16" y="46" class="s">watches ServiceMonitors</text>
+  <text x="16" y="62" class="s">renders them into scrape config</text>
+  <text x="16" y="78" class="s">Prometheus reloads it,</text>
+  <text x="16" y="94" class="s">no restart and no manual edits</text>
+</g>
+
+<!-- Exporter Pods -->
+<g transform="translate(30 196)">
+  <rect width="250" height="156" rx="10" class="grp"/>
+  <text x="16" y="24" class="t">DCGM Exporter Pods</text>
+  <text x="16" y="40" class="s">DaemonSet · one per GPU node</text>
+  <g transform="translate(14 52)">
+    <rect width="222" height="42" rx="6" class="card"/>
+    <image class="inv" href="icons/k8s-pod.svg" x="8" y="7" width="28" height="28"/>
+    <text x="46" y="18" class="mono">on GPU node 1</text>
+    <text x="46" y="33" class="mono-a">Pod IP :9400</text>
+  </g>
+  <g transform="translate(14 102)">
+    <rect width="222" height="42" rx="6" class="card"/>
+    <image class="inv" href="icons/k8s-pod.svg" x="8" y="7" width="28" height="28"/>
+    <text x="46" y="18" class="mono">on GPU node 2</text>
+    <text x="46" y="33" class="mono-a">Pod IP :9400</text>
+  </g>
+</g>
+
+<!-- Headless Service -->
+<g transform="translate(340 214)">
+  <rect width="210" height="120" rx="8" class="card"/>
+  <image class="inv" href="icons/k8s-svc.svg" x="14" y="12" width="28" height="28"/>
+  <text x="50" y="26" class="t">Service dcgm-exporter</text>
+  <text x="50" y="41" class="s">clusterIP: None (headless)</text>
+  <text x="16" y="66" class="mono">port <tspan class="mono-a">metrics</tspan> → 9400</text>
+  <text x="16" y="86" class="s">EndpointSlice lists both</text>
+  <text x="16" y="101" class="s">Pod IPs (no virtual IP)</text>
+</g>
+
+<!-- Prometheus -->
+<g transform="translate(620 214)">
+  <rect width="220" height="120" rx="8" class="key"/>
+  <path class="glyph-a" d="M16 18c0-4 22-4 22 0v24c0 4-22 4-22 0zM16 18c0 4 22 4 22 0M16 30c0 4 22 4 22 0"/>
+  <text x="50" y="26" class="h">Prometheus</text>
+  <text x="50" y="42" class="s">one target per endpoint</text>
+  <text x="16" y="72" class="mono">GPU node 1 :9400</text><text x="200" y="72" text-anchor="end" class="mono-a">up</text>
+  <text x="16" y="90" class="mono">GPU node 2 :9400</text><text x="200" y="90" text-anchor="end" class="mono-a">up</text>
+  <text x="16" y="108" class="s">job=dcgm-exporter</text>
+</g>
+
+<!-- ===== Flows ===== -->
+<!-- 1: Service selects the Pods -->
+<path d="M338 274H284" class="ctl" marker-end="url(#sd-ahc)"/>
+<circle cx="311" cy="274" r="9" class="badge"/><text x="311" y="278" text-anchor="middle" class="badge-t">1</text>
+<!-- ServiceMonitor points at the Service -->
+<path d="M445 144V212" class="ctl" marker-end="url(#sd-ahc)"/>
+<!-- 2: Operator reads the ServiceMonitor -->
+<path d="M552 89H618" class="ctl" marker-start="url(#sd-ahc)"/>
+<circle cx="585" cy="89" r="9" class="badge"/><text x="585" y="93" text-anchor="middle" class="badge-t">2</text>
+<!-- 3: Operator writes scrape config -->
+<path d="M730 144V212" class="ctl" marker-end="url(#sd-ahc)"/>
+<circle cx="730" cy="178" r="9" class="badge"/><text x="730" y="182" text-anchor="middle" class="badge-t">3</text>
+<!-- 4: Prometheus discovers endpoint IPs -->
+<path d="M552 274H618" class="ctl" marker-start="url(#sd-ahc)"/>
+<circle cx="585" cy="274" r="9" class="badge"/><text x="585" y="278" text-anchor="middle" class="badge-t">4</text>
+<!-- 5: Prometheus scrapes each Pod directly -->
+<path d="M730 334V392H155V354" class="flow" marker-end="url(#sd-ah)"/>
+<circle cx="445" cy="392" r="9" class="badge"/><text x="445" y="396" text-anchor="middle" class="badge-t">5</text>
+<text x="462" y="412" class="s">Prometheus pulls GET /metrics from each Pod IP every 15 s (not through the Service)</text>
+
+<!-- ===== Step list ===== -->
+<g transform="translate(870 34)">
+  <rect width="210" height="318" rx="8" class="card"/>
+  <text x="14" y="24" class="t">What happens</text>
+  <circle cx="23" cy="48" r="9" class="badge"/><text x="23" y="52" text-anchor="middle" class="badge-t">1</text>
+  <text x="40" y="47" class="s">Service selects the exporter</text><text x="40" y="61" class="s">Pods and records their IPs</text>
+  <circle cx="23" cy="94" r="9" class="badge"/><text x="23" y="98" text-anchor="middle" class="badge-t">2</text>
+  <text x="40" y="93" class="s">Operator reads the</text><text x="40" y="107" class="s">ServiceMonitor: which Service,</text><text x="40" y="121" class="s">which port name</text>
+  <circle cx="23" cy="154" r="9" class="badge"/><text x="23" y="158" text-anchor="middle" class="badge-t">3</text>
+  <text x="40" y="153" class="s">Operator writes scrape config;</text><text x="40" y="167" class="s">Prometheus reloads</text>
+  <circle cx="23" cy="200" r="9" class="badge"/><text x="23" y="204" text-anchor="middle" class="badge-t">4</text>
+  <text x="40" y="199" class="s">Prometheus discovers the</text><text x="40" y="213" class="s">endpoint IPs from the</text><text x="40" y="227" class="s">Kubernetes API</text>
+  <circle cx="23" cy="260" r="9" class="badge"/><text x="23" y="264" text-anchor="middle" class="badge-t">5</text>
+  <text x="40" y="259" class="s">Prometheus scrapes each Pod</text><text x="40" y="273" class="s">directly; new GPU node =</text><text x="40" y="287" class="s">new target, automatically</text>
+  <path d="M14 304h26" class="flow"/><text x="46" y="308" class="s">metrics</text>
+  <path d="M96 304h26" class="ctl"/><text x="128" y="308" class="s">config / lookup</text>
+</g>
+</svg>

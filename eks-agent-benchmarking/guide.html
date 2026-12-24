@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Benchmarking on Amazon EKS</title><style>
+:root{--bg:#fff;--fg:#0f172a;--muted:#64748b;--line:#e2e8f0;--soft:#f8fafc;--accent:#2563eb}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#8b949e;--line:#30363d;--soft:#161b22;--accent:#58a6ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:960px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:30px;line-height:1.25;margin:0 0 16px}
+h2{font-size:21px;margin:40px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+a{color:var(--accent)}
+code{font:13.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 60%,transparent)}
+ul{padding-left:22px}
+</style></head>
+<body><main>
+<h1>Agent Benchmarking on Amazon EKS: what does it cost to run agents?</h1>
+<p>AI agents spend most of their time <strong>idle</strong>: waiting for a person, a tool or the LLM. This project measures
+what that idle time costs on EKS, comparing three ways to run the <strong>same agent workload</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>How agents run</th>
+<th>What it costs you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Pod per session</strong></td>
+<td>One always-on Pod for each session, idle or not</td>
+<td>Memory reserved for every idle session → few sessions per node</td>
+</tr>
+<tr>
+<td><strong>B. Pod per turn</strong></td>
+<td>A new Pod for each turn, deleted after</td>
+<td>No idle cost, but a cold start every turn, and state is lost</td>
+</tr>
+<tr>
+<td><strong>C. Agent Substrate</strong></td>
+<td>Actors on a warm <code>WorkerPool</code>; idle actors are snapshotted and resumed onto any free worker</td>
+<td>Density of B with state kept and a much shorter wake-up (claim: &lt; 500 ms)</td>
+</tr>
+<tr>
+<td><em>D. Agent Sandbox (optional)</em></td>
+<td><code>kubernetes-sigs/agent-sandbox</code>, already in ai-on-eks (<code>infra/agent-sandbox</code>)</td>
+<td>The ai-on-eks baseline for sandboxed agents</td>
+</tr>
+</tbody>
+</table>
+<p>Everything is <strong>Terraform</strong>: <code>terraform apply</code> creates the AWS side and installs Substrate; <code>terraform destroy</code>
+removes it all (<a href="docs/terraform-design.md">docs/terraform-design.md</a>). The EKS changes Substrate needs follow
+<a href="https://github.com/csantanapr/eks-agent-substrate"><code>csantanapr/eks-agent-substrate</code></a> (reviewed, credited).
+Mode C is run on each Substrate sandbox class:
+<strong>gVisor</strong>, <strong>microVM</strong> (Kata on Cloud Hypervisor, m8i nested virtualization) and the <strong>AWS Nitro sandbox</strong>
+(EKS Auto Mode isolated sandbox).</p>
+<p>This is a standalone repo. It is kept <strong>private until the infrastructure has passed
+<a href="tests/infra/TEST-PLAN.md"><code>tests/infra/TEST-PLAN.md</code></a></strong>, then released by <a href="RELEASE.md"><code>RELEASE.md</code></a>.
+Related work: <a href="https://awslabs.github.io/ai-on-eks/docs/guidance/benchmarking">AI on EKS → Benchmarking</a> covers LLM inference
+only (Inference Perf: TTFT, ITL, TPS); this repo covers the agent side.</p>
+<h2>Quick start</h2>
+<p>Needs Terraform ≥ 1.10, the AWS CLI v2 (signed in to your account) and kubectl.</p>
+<pre><code class="language-bash">cd terraform
+terraform init
+terraform plan -out=tfplan          # review what will be created
+terraform apply tfplan              # about 15-20 minutes
+aws eks update-kubeconfig --region us-east-1 --name agent-bench
+kubectl get nodes
+
+terraform destroy                   # when you are done: removes everything this project created
+</code></pre>
+<h2>Metrics</h2>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sessions per node</td>
+<td>Concurrent sessions a node holds before p99 turn latency breaks the SLO</td>
+</tr>
+<tr>
+<td>Wake-up latency p50 / p99</td>
+<td>Request arrives for an idle session → the agent starts work (A: ~0, B: Pod start, C: restore)</td>
+</tr>
+<tr>
+<td>Turn latency p50 / p99</td>
+<td>Full turn as the user sees it</td>
+</tr>
+<tr>
+<td>Activations per second</td>
+<td>Idle → running transitions the platform sustains</td>
+</tr>
+<tr>
+<td>State kept</td>
+<td>Does the session's memory and files survive between turns? (A yes, B no, C yes)</td>
+</tr>
+<tr>
+<td><strong>$ per 1,000 sessions per hour</strong></td>
+<td>Node $/hour × nodes needed ÷ sessions × 1,000 (see <code>analysis/cost_model.py</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>The workload parameters (turns per session, idle time between turns, tool run time, state size) come from
+<code>agents/agent-sim/</code> and are recorded with every result.</p>
+<h2>Layout</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>terraform/</code></td>
+<td>AWS (VPC, EKS, node groups, S3, IAM, ECR) and the Substrate install</td>
+</tr>
+<tr>
+<td><code>kubernetes/workers/</code></td>
+<td>Our benchmark <code>WorkerPool</code>s, one per sandbox class</td>
+</tr>
+<tr>
+<td><code>kubernetes/actors/</code></td>
+<td><code>ActorTemplate</code> for <code>agent-sim</code></td>
+</tr>
+<tr>
+<td><code>agents/counter/</code></td>
+<td>Substrate's counter demo, the first smoke test</td>
+</tr>
+<tr>
+<td><code>agents/agent-sim/</code></td>
+<td>The synthetic agent used by every mode: turns, idle gaps, tool runs, state that must survive</td>
+</tr>
+<tr>
+<td><code>modes/a-pod-per-session/</code>, <code>modes/b-pod-per-turn/</code></td>
+<td>Baselines A and B (mode C is <code>kubernetes/workers</code> + <code>actors</code>)</td>
+</tr>
+<tr>
+<td><code>loadgen/</code></td>
+<td>Load generator driving sessions against each mode (Locust, like Substrate's suite)</td>
+</tr>
+<tr>
+<td><code>analysis/</code></td>
+<td>Cost model and result plots</td>
+</tr>
+<tr>
+<td><code>results/</code></td>
+<td>Raw results (CSV/JSON), one folder per run, plus screenshots</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>Write-up, code reviews</td>
+</tr>
+<tr>
+<td><code>tests/infra/</code></td>
+<td>Infrastructure test plan, resource list, saved test runs</td>
+</tr>
+<tr>
+<td><code>third_party/</code></td>
+<td>Pinned upstream code (Substrate; eks-agent-substrate as a reference), reviewed before use; not committed</td>
+</tr>
+</tbody>
+</table>
+<h2>Ground rules</h2>
+<ul>
+<li>Infrastructure and Substrate install are <strong>Terraform only</strong>; every <code>apply</code> comes from a reviewed <code>plan</code>.</li>
+<li>Resources are tagged <code>auto-delete=never</code> and <code>project=eks-agent-benchmarking</code>; the cluster is destroyed after each run.</li>
+<li>Region <strong>us-east-1</strong>. The test account also runs another EKS cluster: this project uses its own VPC (<code>10.20.0.0/16</code>; the other cluster uses <code>10.0.0.0/16</code>),
+  its own cluster name (<code>agent-bench</code>) and tags, and <code>terraform destroy</code> removes only what is in this project's Terraform state.</li>
+<li>No public endpoints: load is generated inside the cluster; dashboards are reached by loopback port-forward.</li>
+<li>Third-party code is cloned into <code>third_party/&lt;name&gt;/</code> and reviewed before anything is installed.</li>
+<li>No account IDs in files (use <code>&lt;account&gt;</code>).</li>
+<li>Nothing is public until <code>RELEASE.md</code> is complete, including Amazon's open-source / publication approval.</li>
+</ul>
+<h2>Status</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0. Folders, plan, cost model, resource list</td>
+<td>done</td>
+</tr>
+<tr>
+<td>1. Review Substrate code (read only): <a href="docs/substrate-review.md">docs/substrate-review.md</a></td>
+<td>done</td>
+</tr>
+<tr>
+<td>2. Review eks-agent-substrate (read only): <a href="docs/platform-review.md">docs/platform-review.md</a>; used as a reference</td>
+<td>done</td>
+</tr>
+<tr>
+<td>3a. Terraform, AWS side: written, <code>validate</code> clean, <code>plan</code> = 76 to add / 0 change / 0 destroy</td>
+<td>plan waiting for your check</td>
+</tr>
+<tr>
+<td>3b. Terraform, Substrate install; <code>terraform apply</code> (gVisor); counter demo suspends/resumes (screenshots); <code>terraform destroy</code>, nothing left</td>
+<td></td>
+</tr>
+<tr>
+<td>4. <code>agent-sim</code> + baselines A and B</td>
+<td></td>
+</tr>
+<tr>
+<td>5. Mode C on gVisor; then microVM and Nitro sandbox</td>
+<td></td>
+</tr>
+<tr>
+<td>6. Load tests, Grafana screenshots, $ per 1,000 sessions per mode and class</td>
+<td></td>
+</tr>
+<tr>
+<td>7. Optional: real LLM calls through Amazon Bedrock</td>
+<td></td>
+</tr>
+<tr>
+<td>8. Infrastructure test plan, then release</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</main></body></html>

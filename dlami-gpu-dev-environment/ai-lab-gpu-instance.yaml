@@ -1,0 +1,153 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Description: 'Private GPU instance (g4dn.xlarge) on the Deep Learning Base OSS
+  Nvidia Driver AMI (Amazon Linux 2023). Reproduces the hand-built "ai-lab"
+  instance: launches into an existing private subnet (no public IP, egress via
+  the subnet''s NAT-backed route table), an SSM-enabled instance profile
+  (connect with Session Manager, no inbound ports), IMDSv2 required, and an
+  encrypted gp3 root volume. A LaunchTemplate is used so IMDSv2 can be enforced
+  (AWS::EC2::Instance has no MetadataOptions property).'
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC to launch into.
+
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: Existing private subnet to launch into. Must be in VpcId, have no
+      public IP on launch, be associated with a NAT-backed route table for
+      egress, and be in an AZ that offers the instance type (us-east-1a; not
+      us-east-1e).
+
+  AmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/deeplearning/ami/x86_64/base-oss-nvidia-driver-gpu-amazon-linux-2023/latest/ami-id
+    Description: SSM public parameter that resolves to the latest Deep Learning Base
+      OSS Nvidia Driver GPU AMI (Amazon Linux 2023) in the stack's region.
+
+  InstanceType:
+    Type: String
+    Default: g4dn.xlarge
+    Description: EC2 instance type (GPU).
+
+  KeyName:
+    Type: AWS::EC2::KeyPair::KeyName
+    Description: Existing EC2 key pair (SSH fallback; SSM is the primary access path).
+
+  RootVolumeSizeGiB:
+    Type: Number
+    Default: 120
+    MinValue: 100
+    MaxValue: 16384
+    Description: Size of the encrypted gp3 root volume in GiB.
+
+Resources:
+  InstanceSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: !Sub ${AWS::StackName} GPU instance - no inbound, egress all
+      VpcId: !Ref VpcId
+      # No SecurityGroupIngress: the instance is private and reached only via SSM.
+      SecurityGroupEgress:
+        - IpProtocol: '-1'
+          CidrIp: 0.0.0.0/0
+          Description: Allow all outbound (package/model/dataset downloads via NAT).
+      Tags:
+        - Key: Name
+          Value: !Sub ${AWS::StackName}-sg
+
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Tags:
+        - Key: Name
+          Value: !Sub ${AWS::StackName}-ssm-role
+
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles:
+        - !Ref InstanceRole
+
+  LaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateName: !Sub ${AWS::StackName}-lt
+      LaunchTemplateData:
+        ImageId: !Ref AmiId
+        InstanceType: !Ref InstanceType
+        KeyName: !Ref KeyName
+        IamInstanceProfile:
+          Arn: !GetAtt InstanceProfile.Arn
+        MetadataOptions:
+          HttpEndpoint: enabled
+          HttpTokens: required # IMDSv2 required
+          HttpPutResponseHopLimit: 2
+        BlockDeviceMappings:
+          - DeviceName: /dev/xvda # root device of the DLAMI
+            Ebs:
+              VolumeSize: !Ref RootVolumeSizeGiB
+              VolumeType: gp3
+              Encrypted: true
+              DeleteOnTermination: true
+        NetworkInterfaces:
+          - DeviceIndex: 0
+            SubnetId: !Ref SubnetId
+            Groups:
+              - !Ref InstanceSecurityGroup
+            AssociatePublicIpAddress: false
+            DeleteOnTermination: true
+        TagSpecifications:
+          - ResourceType: instance
+            Tags:
+              - Key: Name
+                Value: !Sub ${AWS::StackName}
+          - ResourceType: volume
+            Tags:
+              - Key: Name
+                Value: !Sub ${AWS::StackName}
+
+  Instance:
+    Type: AWS::EC2::Instance
+    Properties:
+      LaunchTemplate:
+        LaunchTemplateId: !Ref LaunchTemplate
+        Version: !GetAtt LaunchTemplate.LatestVersionNumber
+      Tags:
+        - Key: Name
+          Value: !Sub ${AWS::StackName}
+
+Outputs:
+  InstanceId:
+    Description: EC2 instance ID.
+    Value: !Ref Instance
+
+  PrivateIp:
+    Description: Private IPv4 address.
+    Value: !GetAtt Instance.PrivateIp
+
+  SubnetId:
+    Description: Private subnet the instance was launched into.
+    Value: !Ref SubnetId
+
+  SecurityGroupId:
+    Description: Security group (no inbound).
+    Value: !Ref InstanceSecurityGroup
+
+  InstanceProfileArn:
+    Description: SSM-enabled instance profile ARN.
+    Value: !GetAtt InstanceProfile.Arn
+
+  ConnectCommand:
+    Description: Open an SSM shell to the instance (no public IP / no open ports).
+    Value: !Sub aws ssm start-session --target ${Instance} --region ${AWS::Region}

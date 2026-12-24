@@ -1,0 +1,7 @@
+# Namespace for everything RAG: models (embedder, reranker), rag-indexer Job, rag-api.
+# Apply with:  kubectl apply -f k8s/00-namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rag
+  labels: {purpose: rag}

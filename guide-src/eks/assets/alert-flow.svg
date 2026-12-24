@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 330" class="al-svg" role="img" aria-labelledby="al-title al-desc" font-family="IBM Plex Sans, system-ui, sans-serif">
+<title id="al-title">How a GPU alert fires</title>
+<desc id="al-desc">The PrometheusRule gpu-alerts is loaded into Prometheus by the operator. Every 30 seconds Prometheus evaluates each rule's PromQL against the GPU metrics. While the condition is false the alert is Inactive. When it becomes true the alert is Pending, and if it stays true for the rule's for duration, for example 5 minutes for GPUHighTemperature, it becomes Firing. Firing alerts go to Alertmanager, which groups, deduplicates and routes them to receivers such as email, Slack, a pager or Amazon SNS. In this cluster no receiver is configured, so the route is null. When the condition turns false again the alert resolves.</desc>
+<style>
+.al-svg{--a-fg:var(--fg,#0F172A);--a-muted:var(--muted,#475569);--a-bg:var(--bg,#FFFFFF);--a-card:var(--surface,#F8FAFC);--a-border:var(--border,#CBD5E1);--a-accent:var(--accent,#16A34A)}
+.al-svg text{fill:var(--a-fg);font-size:12px}
+.al-svg .h{font-weight:600;font-size:13px}
+.al-svg .t{font-weight:600;font-size:12.5px}
+.al-svg .s{fill:var(--a-muted);font-size:11px}
+.al-svg .mono{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--a-muted)}
+.al-svg .grp{fill:var(--a-card);stroke:var(--a-border);stroke-width:1}
+.al-svg .card{fill:var(--a-bg);stroke:var(--a-border);stroke-width:1}
+.al-svg .cfg{fill:var(--a-bg);stroke:var(--a-muted);stroke-width:1;stroke-dasharray:4 3}
+.al-svg .key{fill:var(--a-bg);stroke:var(--a-accent);stroke-width:1.75}
+.al-svg .flow{fill:none;stroke:var(--a-accent);stroke-width:2.25}
+.al-svg .ctl{fill:none;stroke:var(--a-muted);stroke-width:1.5;stroke-dasharray:5 4}
+.al-svg .st-off{fill:var(--a-bg);stroke:var(--a-border);stroke-width:1.5}
+.al-svg .st-pend{fill:var(--a-bg);stroke:#D97706;stroke-width:1.75}
+.al-svg .st-fire{fill:var(--a-bg);stroke:#DC2626;stroke-width:1.75}
+.al-svg .dot-off{fill:var(--a-muted)}
+.al-svg .dot-pend{fill:#D97706}
+.al-svg .dot-fire{fill:#DC2626}
+.al-svg .badge{fill:var(--a-accent)}
+.al-svg .badge-t{fill:#FFFFFF;font-weight:700;font-size:11px}
+</style>
+<defs>
+<marker id="al-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--a-accent)"/></marker>
+<marker id="al-ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--a-muted)"/></marker>
+</defs>
+
+<!-- Rule (config) -->
+<g transform="translate(20 30)">
+  <rect width="200" height="112" rx="8" class="cfg"/>
+  <text x="14" y="24" class="t">PrometheusRule</text>
+  <text x="14" y="40" class="mono">gpu-alerts · 6 rules</text>
+  <text x="14" y="64" class="s">example: GPUHighTemperature</text>
+  <text x="14" y="82" class="mono">temp_celsius &gt; 80</text>
+  <text x="14" y="98" class="mono">for: 5m · severity: warning</text>
+</g>
+<path d="M220 86H262" class="ctl" marker-end="url(#al-ahc)"/>
+<text x="241" y="78" text-anchor="middle" class="s">loaded</text>
+
+<!-- Prometheus evaluates -->
+<g transform="translate(264 30)">
+  <rect width="210" height="112" rx="8" class="key"/>
+  <text x="14" y="24" class="h">Prometheus</text>
+  <text x="14" y="42" class="s">every 30 s, runs each rule's</text>
+  <text x="14" y="56" class="s">PromQL on the GPU metrics</text>
+  <text x="14" y="82" class="s">one alert per matching series,</text>
+  <text x="14" y="96" class="s">e.g. one per GPU node</text>
+</g>
+<path d="M474 86H516" class="flow" marker-end="url(#al-ah)"/>
+<circle cx="495" cy="86" r="9" class="badge"/><text x="495" y="90" text-anchor="middle" class="badge-t">1</text>
+
+<!-- State machine -->
+<g transform="translate(518 30)">
+  <rect width="562" height="112" rx="8" class="grp"/>
+  <text x="14" y="22" class="t">Alert state</text>
+  <g transform="translate(14 34)">
+    <rect width="150" height="64" rx="8" class="st-off"/>
+    <circle cx="16" cy="18" r="5" class="dot-off"/><text x="28" y="22" class="t">Inactive</text>
+    <text x="12" y="42" class="s">condition false</text>
+    <text x="12" y="56" class="s">(Grafana: Normal)</text>
+  </g>
+  <g transform="translate(206 34)">
+    <rect width="150" height="64" rx="8" class="st-pend"/>
+    <circle cx="16" cy="18" r="5" class="dot-pend"/><text x="28" y="22" class="t">Pending</text>
+    <text x="12" y="42" class="s">true, waiting out the</text>
+    <text x="12" y="56" class="s">"for:" time (5 min)</text>
+  </g>
+  <g transform="translate(398 34)">
+    <rect width="150" height="64" rx="8" class="st-fire"/>
+    <circle cx="16" cy="18" r="5" class="dot-fire"/><text x="28" y="22" class="t">Firing</text>
+    <text x="12" y="42" class="s">still true after "for:"</text>
+    <text x="12" y="56" class="s">→ sent to Alertmanager</text>
+  </g>
+  <path d="M164 66H204" class="flow" marker-end="url(#al-ah)"/>
+  <text x="184" y="60" text-anchor="middle" class="s">true</text>
+  <path d="M356 66H396" class="flow" marker-end="url(#al-ah)"/>
+  <text x="376" y="60" text-anchor="middle" class="s">5 min</text>
+</g>
+<!-- back to inactive -->
+<path d="M961 142V160H607V144" class="ctl" marker-end="url(#al-ahc)"/>
+<text x="784" y="176" text-anchor="middle" class="s">condition false again → resolved (a brief spike in Pending never fires)</text>
+
+<!-- Alertmanager -->
+<path d="M992 142V210H700" class="flow" marker-end="url(#al-ah)"/>
+<circle cx="992" cy="186" r="9" class="badge"/><text x="992" y="190" text-anchor="middle" class="badge-t">2</text>
+<g transform="translate(470 196)">
+  <rect width="228" height="104" rx="8" class="card"/>
+  <path d="M18 44h22M22 44V32a7 7 0 0 1 14 0v12M27 49a2.5 2.5 0 0 0 4 0" style="fill:none;stroke:var(--a-muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round"/>
+  <text x="52" y="28" class="h">Alertmanager</text>
+  <text x="52" y="44" class="s">group · deduplicate · silence</text>
+  <text x="14" y="70" class="s">route by labels (severity,</text>
+  <text x="14" y="84" class="s">namespace) to a receiver</text>
+</g>
+<path d="M470 248H312" class="flow" marker-end="url(#al-ah)"/>
+<circle cx="391" cy="248" r="9" class="badge"/><text x="391" y="252" text-anchor="middle" class="badge-t">3</text>
+<g transform="translate(20 196)">
+  <rect width="290" height="104" rx="8" class="card"/>
+  <text x="14" y="26" class="t">Receivers</text>
+  <text x="14" y="46" class="s">email · Slack · PagerDuty · Amazon SNS</text>
+  <text x="14" y="72" class="s">this cluster: route is</text>
+  <text x="125" y="72" class="mono">null</text>
+  <text x="14" y="88" class="s">(nothing sent until one is added)</text>
+</g>
+
+<!-- Legend -->
+<g transform="translate(740 222)">
+  <rect width="340" height="84" rx="8" class="card"/>
+  <path d="M14 26h30" class="flow" marker-end="url(#al-ah)"/><text x="52" y="30" class="s">alert path</text>
+  <path d="M170 26h30" class="ctl" marker-end="url(#al-ahc)"/><text x="208" y="30" class="s">config / resolve</text>
+  <circle cx="23" cy="56" r="9" class="badge"/><text x="23" y="60" text-anchor="middle" class="badge-t">1</text><text x="40" y="60" class="s">evaluate</text>
+  <circle cx="123" cy="56" r="9" class="badge"/><text x="123" y="60" text-anchor="middle" class="badge-t">2</text><text x="140" y="60" class="s">fire</text>
+  <circle cx="203" cy="56" r="9" class="badge"/><text x="203" y="60" text-anchor="middle" class="badge-t">3</text><text x="220" y="60" class="s">notify</text>
+  <text x="14" y="80" class="s">Watchdog fires on purpose to prove this path works.</text>
+</g>
+</svg>

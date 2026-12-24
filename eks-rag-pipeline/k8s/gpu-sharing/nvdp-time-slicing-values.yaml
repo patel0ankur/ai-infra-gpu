@@ -1,0 +1,17 @@
+# NVIDIA device plugin 0.20.1: advertise each physical GPU as 3 schedulable GPUs (time-slicing).
+#   helm upgrade --install nvdp nvdp/nvidia-device-plugin --version 0.20.1 \
+#     -n nvidia-device-plugin -f k8s/gpu-sharing/nvdp-time-slicing-values.yaml --wait
+# Time-slicing shares compute by taking turns. It does NOT isolate memory: every Pod on the GPU
+# must cap its own memory (vLLM: --gpu-memory-utilization). 3 slices = Qwen + embedder + reranker.
+config:
+  default: time-sliced
+  map:
+    time-sliced: |-
+      version: v1
+      sharing:
+        timeSlicing:
+          renameByDefault: false          # keep the resource name nvidia.com/gpu
+          failRequestsGreaterThanOne: true # a Pod asking for 2 slices gets an error, not "2 GPUs"
+          resources:
+            - name: nvidia.com/gpu
+              replicas: 3

@@ -1,0 +1,79 @@
+# Embedding model: BAAI/bge-small-en-v1.5 on vLLM, text -> 384 numbers.
+# Runs in one time-sliced GPU slice next to Qwen, capped at 15% of the GPU's memory.
+# Apply with:  kubectl apply -f k8s/models/01-embedder.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: embedder
+  namespace: rag
+  labels: {app: embedder}
+spec:
+  replicas: 2                                   # one per GPU node
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 0, maxUnavailable: 1}   # don't borrow a 4th GPU slice during updates
+  selector:
+    matchLabels: {app: embedder}
+  template:
+    metadata:
+      labels: {app: embedder}
+    spec:
+      nodeSelector: {workload: gpu}
+      tolerations:
+        - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}
+      affinity:
+        podAntiAffinity:                        # one embedder per GPU node
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector: {matchLabels: {app: embedder}}
+              topologyKey: kubernetes.io/hostname
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:v0.32.0       # same image as Qwen: already cached on the GPU nodes
+          command: ["vllm", "serve"]
+          args:
+            - BAAI/bge-small-en-v1.5            # 33M parameters, English, 384-number embeddings
+            - --served-model-name=bge-small
+            - --runner=pooling                  # embedding model: returns vectors, doesn't generate text
+            - --host=0.0.0.0
+            - --port=8000
+            - --max-model-len=512               # the model's limit; chunks must be shorter
+            - --gpu-memory-utilization=0.15     # 15% of the 24 GB; Qwen has 60%
+          env:
+            - name: VLLM_API_KEY
+              valueFrom: {secretKeyRef: {name: rag-models-key, key: key}}
+            - {name: HF_HOME, value: /models}
+          ports:
+            - {name: http, containerPort: 8000}
+          resources:
+            requests: {cpu: 500m, memory: 2Gi}
+            limits: {nvidia.com/gpu: 1, memory: 4Gi}   # 1 of 3 time-sliced slices
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 20
+          volumeMounts:
+            - {name: models, mountPath: /models}
+            - {name: dshm, mountPath: /dev/shm}
+      volumes:
+        - name: models
+          emptyDir: {sizeLimit: 4Gi}
+        - name: dshm
+          emptyDir: {medium: Memory, sizeLimit: 1Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: embedder
+  namespace: rag
+  labels: {app: embedder}
+spec:
+  selector: {app: embedder}
+  ports:
+    - {name: http, port: 8000, targetPort: http}

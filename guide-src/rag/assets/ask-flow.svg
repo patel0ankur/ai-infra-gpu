@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 330" class="af-svg" role="img" aria-labelledby="af-title af-desc" font-family="IBM Plex Sans, system-ui, sans-serif">
+<title id="af-title">One /v1/ask request through rag-api, with real timings</title>
+<desc id="af-desc">The question "Who is Milo's vet?" goes to rag-api. Step 1: the embedder turns it into 384 numbers in 10 ms. Step 2: S3 Vectors returns the 10 nearest chunks in 66 ms. Step 3: the reranker scores all 10 and keeps the best 3 above 0.05 in 22 ms; Health from milo.txt scores 0.799. Step 4: Qwen2.5-3B reads the numbered passages, copies the quote and writes the answer in 562 ms. The reply is "Dr. Rivera is Milo's vet [1]" with the quote and the citation milo.txt, All about Milo - Health. Total 660 ms. If no chunk scores above 0.05, rag-api answers I don't know without calling the LLM.</desc>
+<style>
+.af-svg{--a-fg:var(--fg,#0F172A);--a-muted:var(--muted,#475569);--a-bg:var(--bg,#FFFFFF);--a-card:var(--surface,#F8FAFC);--a-border:var(--border,#CBD5E1);--a-accent:var(--accent,#16A34A)}
+.af-svg text{fill:var(--a-fg);font-size:12px}
+.af-svg .term{font-weight:700;font-size:11px;letter-spacing:.06em;fill:var(--a-muted)}
+.af-svg .t{font-weight:700;font-size:13px}
+.af-svg .s{fill:var(--a-muted);font-size:11.5px}
+.af-svg .mono{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--a-fg)}
+.af-svg .ms{font-family:JetBrains Mono, ui-monospace, monospace;font-size:11px;fill:var(--a-accent);font-weight:700}
+.af-svg .card{fill:var(--a-card);stroke:var(--a-border);stroke-width:1}
+.af-svg .key{fill:var(--a-bg);stroke:var(--a-accent);stroke-width:1.75}
+.af-svg .side{fill:var(--a-bg);stroke:var(--a-border);stroke-width:1;stroke-dasharray:4 3}
+.af-svg .flow{fill:none;stroke:var(--a-accent);stroke-width:2.25;stroke-dasharray:8 5;animation:af-march 1.1s linear infinite}
+.af-svg .skip{fill:none;stroke:var(--a-muted);stroke-width:1.5;stroke-dasharray:4 4}
+@keyframes af-march{to{stroke-dashoffset:-26}}
+@media (prefers-reduced-motion:reduce){.af-svg .flow{animation:none}}
+</style>
+<defs>
+<marker id="af-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--a-accent)"/></marker>
+<marker id="af-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--a-muted)"/></marker>
+</defs>
+
+<!-- Question -->
+<g transform="translate(20 50)">
+  <rect width="150" height="120" rx="10" class="card"/>
+  <text x="14" y="24" class="term">QUESTION</text>
+  <text x="14" y="52" class="t">“Who is Milo’s vet?”</text>
+  <text x="14" y="78" class="s">POST /v1/ask</text>
+  <text x="14" y="96" class="s">to rag-api (CPU)</text>
+</g>
+<path d="M172 110H196" class="flow" marker-end="url(#af-ah)"/>
+
+<!-- 1 Embed -->
+<g transform="translate(200 50)">
+  <rect width="160" height="120" rx="10" class="card"/>
+  <text x="14" y="24" class="term">1 · EMBED</text>
+  <text x="14" y="50" class="t">embedder (GPU)</text>
+  <text x="14" y="74" class="s">question → 384 numbers</text>
+  <text x="14" y="104" class="ms">10 ms</text>
+</g>
+<path d="M362 110H386" class="flow" marker-end="url(#af-ah)"/>
+
+<!-- 2 Search -->
+<g transform="translate(390 50)">
+  <rect width="160" height="120" rx="10" class="card"/>
+  <text x="14" y="24" class="term">2 · SEARCH</text>
+  <text x="14" y="50" class="t">S3 Vectors</text>
+  <text x="14" y="74" class="s">10 nearest chunks</text>
+  <text x="14" y="104" class="ms">66 ms</text>
+</g>
+<path d="M552 110H576" class="flow" marker-end="url(#af-ah)"/>
+
+<!-- 3 Rerank -->
+<g transform="translate(580 50)">
+  <rect width="170" height="120" rx="10" class="card"/>
+  <text x="14" y="24" class="term">3 · RERANK</text>
+  <text x="14" y="50" class="t">reranker (GPU)</text>
+  <text x="14" y="74" class="s">best 3 above 0.05</text>
+  <text x="14" y="90" class="mono">Health 0.799</text>
+  <text x="14" y="110" class="ms">22 ms</text>
+</g>
+<path d="M752 110H776" class="flow" marker-end="url(#af-ah)"/>
+
+<!-- 4 Generate -->
+<g transform="translate(780 50)">
+  <rect width="300" height="120" rx="10" class="key"/>
+  <text x="14" y="24" class="term">4 · GENERATE · QWEN2.5-3B (GPU)</text>
+  <text x="14" y="48" class="mono">Quote: "Milo sees Dr. Rivera at the</text>
+  <text x="14" y="62" class="mono">  Elm Street Vet Clinic once a year…" [1]</text>
+  <text x="14" y="82" class="mono">Answer: Dr. Rivera is Milo's vet [1].</text>
+  <text x="14" y="110" class="ms">562 ms</text>
+</g>
+
+<!-- Reply -->
+<path d="M930 172V206" class="flow" marker-end="url(#af-ah)"/>
+<g transform="translate(700 210)">
+  <rect width="380" height="78" rx="10" class="key"/>
+  <text x="14" y="24" class="term">REPLY · 660 MS TOTAL</text>
+  <text x="14" y="46" class="t">Dr. Rivera is Milo’s vet [1].</text>
+  <text x="14" y="66" class="mono">[1] milo.txt · All about Milo - Health</text>
+</g>
+
+<!-- No-answer shortcut -->
+<path d="M665 172V230H520" class="skip" marker-end="url(#af-am)"/>
+<g transform="translate(200 210)">
+  <rect width="316" height="78" rx="10" class="side"/>
+  <text x="14" y="24" class="term">NOTHING ABOVE 0.05?</text>
+  <text x="14" y="46" class="t">“I don’t know: the documents don’t say.”</text>
+  <text x="14" y="66" class="s">no LLM call · about 100 ms</text>
+</g>
+
+<text x="20" y="316" class="s">The GPU work (steps 1, 3, 4) runs on the three time-sliced models; rag-api itself only orchestrates, on a CPU node.</text>
+</svg>

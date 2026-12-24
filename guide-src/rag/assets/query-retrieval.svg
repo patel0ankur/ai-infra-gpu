@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 300" class="qr-svg" role="img" aria-labelledby="qr-title qr-desc" font-family="IBM Plex Sans, system-ui, sans-serif">
+<title id="qr-title">From question to the three nearest chunks</title>
+<desc id="qr-desc">The question "What does Milo eat?" goes through the same embedding model used for the chunks and becomes 384 numbers starting 0.019, -0.120, 0.090. S3 Vectors compares them with every stored vector and returns the 3 nearest: milo#2, the Food section, at distance 0.18, very close; milo#3, Dislikes, at 0.24, close; and milo#4, Walks, at 0.61, far and probably not useful. A smaller distance means closer in meaning.</desc>
+<style>
+.qr-svg{--q-fg:var(--fg,#0F172A);--q-muted:var(--muted,#475569);--q-bg:var(--bg,#FFFFFF);--q-card:var(--surface,#F8FAFC);--q-border:var(--border,#CBD5E1);--q-accent:var(--accent,#16A34A)}
+.qr-svg text{fill:var(--q-fg);font-size:12px}
+.qr-svg .term{font-weight:700;font-size:11px;letter-spacing:.06em;fill:var(--q-muted)}
+.qr-svg .t{font-weight:700;font-size:13px}
+.qr-svg .s{fill:var(--q-muted);font-size:11.5px}
+.qr-svg .mono{font-family:JetBrains Mono, ui-monospace, monospace;font-size:11px;fill:var(--q-fg)}
+.qr-svg .mono-s{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--q-muted)}
+.qr-svg .mono-a{font-family:JetBrains Mono, ui-monospace, monospace;font-size:11px;fill:var(--q-accent);font-weight:700}
+.qr-svg .card{fill:var(--q-card);stroke:var(--q-border);stroke-width:1}
+.qr-svg .key{fill:var(--q-bg);stroke:var(--q-accent);stroke-width:1.75}
+.qr-svg .row{fill:var(--q-bg);stroke:var(--q-border);stroke-width:1}
+.qr-svg .row-a{fill:var(--q-bg);stroke:var(--q-accent);stroke-width:1.5}
+.qr-svg .bar-a{fill:var(--q-accent)}
+.qr-svg .bar-m{fill:var(--q-accent);opacity:.5}
+.qr-svg .bar-f{fill:var(--q-muted);opacity:.35}
+.qr-svg .track{fill:var(--q-border);opacity:.45}
+.qr-svg .flow{fill:none;stroke:var(--q-accent);stroke-width:2.25;stroke-dasharray:8 5;animation:qr-march 1.1s linear infinite}
+@keyframes qr-march{to{stroke-dashoffset:-26}}
+@media (prefers-reduced-motion:reduce){.qr-svg .flow{animation:none}}
+</style>
+<defs>
+<marker id="qr-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--q-accent)"/></marker>
+</defs>
+
+<!-- 1 Question -->
+<g transform="translate(20 60)">
+  <rect width="170" height="120" rx="10" class="card"/>
+  <text x="16" y="24" class="term">QUESTION</text>
+  <rect x="14" y="40" width="142" height="40" rx="20" class="row"/>
+  <text x="85" y="65" text-anchor="middle" class="t" style="font-size:12px">“What does Milo eat?”</text>
+  <text x="16" y="104" class="s">plain text from the user</text>
+</g>
+
+<path d="M192 120H220" class="flow" marker-end="url(#qr-ah)"/>
+
+<!-- 2 Embedding model -->
+<g transform="translate(224 60)">
+  <rect width="170" height="120" rx="10" class="card"/>
+  <text x="16" y="24" class="term">EMBEDDING MODEL</text>
+  <image class="inv" href="icons/ui-gpu.svg" x="16" y="38" width="26" height="26"/>
+  <text x="50" y="50" class="t">bge-small</text>
+  <text x="50" y="66" class="s">on the GPU</text>
+  <text x="16" y="92" class="s"><tspan style="font-weight:700">same model</tspan> as the</text>
+  <text x="16" y="107" class="s">chunks, same "map"</text>
+</g>
+
+<path d="M396 120H424" class="flow" marker-end="url(#qr-ah)"/>
+
+<!-- 3 Query vector -->
+<g transform="translate(428 60)">
+  <rect width="190" height="120" rx="10" class="key"/>
+  <text x="16" y="24" class="term">QUERY VECTOR</text>
+  <rect x="14" y="40" width="162" height="28" rx="6" class="row"/>
+  <text x="95" y="59" text-anchor="middle" class="mono-a">[0.019, -0.120, 0.090, …]</text>
+  <text x="16" y="92" class="s">384 numbers, compared with</text>
+  <text x="16" y="107" class="s">every stored chunk vector</text>
+</g>
+
+<path d="M620 120H648" class="flow" marker-end="url(#qr-ah)"/>
+
+<!-- 4 S3 Vectors results -->
+<g transform="translate(652 20)">
+  <rect width="428" height="236" rx="10" class="card"/>
+  <image class="inv" href="icons/ui-layers.svg" x="16" y="14" width="22" height="22"/>
+  <text x="46" y="30" class="t">S3 Vectors: 3 nearest</text>
+  <text x="412" y="30" text-anchor="end" class="mono-s">cosine distance</text>
+
+  <!-- 1 -->
+  <rect x="14" y="48" width="400" height="52" rx="8" class="row-a"/>
+  <text x="28" y="70" class="mono-a">milo#2</text><text x="88" y="70" class="s">Food</text>
+  <rect x="200" y="60" width="150" height="10" rx="5" class="track"/><rect x="200" y="60" width="27" height="10" rx="5" class="bar-a"/>
+  <text x="402" y="70" text-anchor="end" class="mono">0.18</text>
+  <text x="28" y="90" class="s" style="fill:var(--q-accent);font-weight:600">very close: the answer is here</text>
+
+  <!-- 2 -->
+  <rect x="14" y="108" width="400" height="52" rx="8" class="row"/>
+  <text x="28" y="130" class="mono-a">milo#3</text><text x="88" y="130" class="s">Dislikes</text>
+  <rect x="200" y="120" width="150" height="10" rx="5" class="track"/><rect x="200" y="120" width="36" height="10" rx="5" class="bar-m"/>
+  <text x="402" y="130" text-anchor="end" class="mono">0.24</text>
+  <text x="28" y="150" class="s">close: also about food (broccoli)</text>
+
+  <!-- 3 -->
+  <rect x="14" y="168" width="400" height="52" rx="8" class="row"/>
+  <text x="28" y="190" class="mono-s">milo#4</text><text x="88" y="190" class="s">Walks</text>
+  <rect x="200" y="180" width="150" height="10" rx="5" class="track"/><rect x="200" y="180" width="92" height="10" rx="5" class="bar-f"/>
+  <text x="402" y="190" text-anchor="end" class="mono">0.61</text>
+  <text x="28" y="210" class="s">far: probably not useful</text>
+</g>
+
+<text x="866" y="284" text-anchor="middle" class="s">shorter bar = smaller distance = <tspan style="font-weight:700">closer in meaning</tspan></text>
+</svg>

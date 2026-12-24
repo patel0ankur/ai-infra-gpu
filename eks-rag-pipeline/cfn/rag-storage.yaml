@@ -1,0 +1,280 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  RAG storage and access for cluster ai-inference-gpu: an S3 bucket for source documents,
+  an Amazon S3 Vectors bucket + index (384 dimensions, cosine) for chunk embeddings, S3 events
+  (EventBridge -> SQS) that trigger re-indexing, ECR repositories for rag-indexer and rag-api, and two
+  least-privilege IAM roles bound to Kubernetes service accounts with EKS Pod Identity.
+
+Parameters:
+  ClusterName:
+    Type: String
+    Default: ai-inference-gpu
+    AllowedPattern: '^[0-9A-Za-z][A-Za-z0-9-_]*$'
+    Description: Existing EKS cluster (eks-pod-identity-agent add-on installed).
+  Namespace:
+    Type: String
+    Default: rag
+    Description: Kubernetes namespace of the RAG workloads.
+  Dimension:
+    Type: Number
+    Default: 384
+    MinValue: 1
+    MaxValue: 4096
+    Description: Numbers per embedding; must match the embedding model (bge-small-en-v1.5 = 384).
+
+Resources:
+  # ---------------------------------------------------------------- Documents
+  DocumentsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "rag-documents-${AWS::AccountId}-${AWS::Region}"   # S3 names are global
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ObjectOwnership: BucketOwnerEnforced}]   # no ACLs
+      VersioningConfiguration: {Status: Enabled}          # an overwritten document can be recovered
+      NotificationConfiguration:
+        EventBridgeConfiguration: {EventBridgeEnabled: true}   # every upload/delete becomes an event
+      Tags:
+        - {Key: auto-delete, Value: never}
+
+  DocumentsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DocumentsBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt DocumentsBucket.Arn
+              - !Sub "${DocumentsBucket.Arn}/*"
+            Condition: {Bool: {aws:SecureTransport: "false"}}
+
+  # ---------------------------------------------------------------- Vectors
+  VectorBucket:
+    Type: AWS::S3Vectors::VectorBucket
+    Properties:
+      VectorBucketName: rag-vectors                       # unique per account and Region
+      Tags:
+        - {Key: auto-delete, Value: never}
+
+  DocsIndex:
+    Type: AWS::S3Vectors::Index
+    Properties:
+      VectorBucketArn: !Ref VectorBucket                  # Ref of a vector bucket = its ARN
+      IndexName: docs
+      DataType: float32
+      Dimension: !Ref Dimension
+      DistanceMetric: cosine                              # bge vectors are normalized; distance = 1 - similarity
+      MetadataConfiguration:
+        NonFilterableMetadataKeys: [text]                 # chunk text: returned, never filtered on (keeps filterable metadata small)
+      Tags:
+        - {Key: auto-delete, Value: never}
+
+  # ---------------------------------------------------------------- Ingestion events
+  # S3 (Object Created / Deleted) -> EventBridge rule -> SQS queue -> rag-indexer Pod
+  IngestDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: rag-ingest-dlq
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 1209600                     # 14 days to inspect failed events
+      Tags:
+        - {Key: auto-delete, Value: never}
+
+  IngestQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: rag-ingest
+      SqsManagedSseEnabled: true
+      VisibilityTimeout: 120                              # > time to index one file
+      ReceiveMessageWaitTimeSeconds: 20                   # long polling
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt IngestDeadLetterQueue.Arn
+        maxReceiveCount: 3                                # 3 failed tries -> DLQ
+      Tags:
+        - {Key: auto-delete, Value: never}
+
+  DocumentEventsRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: rag-documents-changed
+      Description: Uploads and deletes in the RAG documents bucket
+      EventPattern:
+        source: [aws.s3]
+        detail-type: [Object Created, Object Deleted]
+        detail:
+          bucket:
+            name: [!Ref DocumentsBucket]
+      Targets:
+        - Id: rag-ingest
+          Arn: !GetAtt IngestQueue.Arn
+      Tags:
+        - {Key: auto-delete, Value: never}
+
+  IngestQueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues: [!Ref IngestQueue]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowDocumentEventsRule                  # only this rule may send
+            Effect: Allow
+            Principal: {Service: events.amazonaws.com}
+            Action: sqs:SendMessage
+            Resource: !GetAtt IngestQueue.Arn
+            Condition: {ArnEquals: {aws:SourceArn: !GetAtt DocumentEventsRule.Arn}}
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "sqs:*"
+            Resource: !GetAtt IngestQueue.Arn
+            Condition: {Bool: {aws:SecureTransport: "false"}}
+
+  # ---------------------------------------------------------------- Image
+  IndexerRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: rag-indexer
+      ImageTagMutability: IMMUTABLE
+      ImageScanningConfiguration: {ScanOnPush: true}
+      EncryptionConfiguration: {EncryptionType: AES256}
+      LifecyclePolicy:
+        LifecyclePolicyText: >-
+          {"rules":[{"rulePriority":1,"description":"keep the last 10 images",
+          "selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":10},
+          "action":{"type":"expire"}}]}
+      Tags:
+        - {Key: auto-delete, Value: never}
+
+  ApiRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: rag-api
+      ImageTagMutability: IMMUTABLE
+      ImageScanningConfiguration: {ScanOnPush: true}
+      EncryptionConfiguration: {EncryptionType: AES256}
+      LifecyclePolicy:
+        LifecyclePolicyText: >-
+          {"rules":[{"rulePriority":1,"description":"keep the last 10 images",
+          "selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":10},
+          "action":{"type":"expire"}}]}
+      Tags:
+        - {Key: auto-delete, Value: never}
+
+  # ---------------------------------------------------------------- IAM: indexer
+  IndexerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: !Sub "rag-indexer on ${ClusterName}: read documents, write vectors (EKS Pod Identity)"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: pods.eks.amazonaws.com}
+            Action: ["sts:AssumeRole", "sts:TagSession"]
+            Condition:
+              StringEquals: {aws:SourceAccount: !Ref AWS::AccountId}
+              ArnLike: {aws:SourceArn: !Sub "arn:${AWS::Partition}:eks:${AWS::Region}:${AWS::AccountId}:cluster/${ClusterName}"}
+      Policies:
+        - PolicyName: rag-indexer
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadDocuments
+                Effect: Allow
+                Action: [s3:ListBucket]
+                Resource: !GetAtt DocumentsBucket.Arn
+              - Sid: ReadDocumentObjects
+                Effect: Allow
+                Action: [s3:GetObject]
+                Resource: !Sub "${DocumentsBucket.Arn}/*"
+              - Sid: WriteVectors                         # put new chunks, delete a document's old chunks
+                Effect: Allow
+                Action: [s3vectors:PutVectors, s3vectors:DeleteVectors, s3vectors:ListVectors, s3vectors:GetVectors, s3vectors:GetIndex]
+                Resource: !Ref DocsIndex
+              - Sid: ConsumeDocumentEvents
+                Effect: Allow
+                Action: [sqs:ReceiveMessage, sqs:DeleteMessage, sqs:ChangeMessageVisibility, sqs:GetQueueAttributes]
+                Resource: !GetAtt IngestQueue.Arn
+      Tags:
+        - {Key: auto-delete, Value: never}
+
+  IndexerPodIdentity:
+    Type: AWS::EKS::PodIdentityAssociation
+    Properties:
+      ClusterName: !Ref ClusterName
+      Namespace: !Ref Namespace
+      ServiceAccount: rag-indexer
+      RoleArn: !GetAtt IndexerRole.Arn
+      Tags:
+        - {Key: auto-delete, Value: never}
+
+  # ---------------------------------------------------------------- IAM: rag-api
+  ApiRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: !Sub "rag-api on ${ClusterName}: read-only vector access (EKS Pod Identity)"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: pods.eks.amazonaws.com}
+            Action: ["sts:AssumeRole", "sts:TagSession"]
+            Condition:
+              StringEquals: {aws:SourceAccount: !Ref AWS::AccountId}
+              ArnLike: {aws:SourceArn: !Sub "arn:${AWS::Partition}:eks:${AWS::Region}:${AWS::AccountId}:cluster/${ClusterName}"}
+      Policies:
+        - PolicyName: rag-api
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: QueryVectors                         # GetVectors: return metadata; ListVectors: load chunks for keyword (BM25) search
+                Effect: Allow
+                Action: [s3vectors:QueryVectors, s3vectors:GetVectors, s3vectors:ListVectors]
+                Resource: !Ref DocsIndex
+      Tags:
+        - {Key: auto-delete, Value: never}
+
+  ApiPodIdentity:
+    Type: AWS::EKS::PodIdentityAssociation
+    Properties:
+      ClusterName: !Ref ClusterName
+      Namespace: !Ref Namespace
+      ServiceAccount: rag-api
+      RoleArn: !GetAtt ApiRole.Arn
+      Tags:
+        - {Key: auto-delete, Value: never}
+
+Outputs:
+  DocumentsBucketName:
+    Description: S3 bucket for source documents
+    Value: !Ref DocumentsBucket
+  VectorBucketName:
+    Description: S3 Vectors bucket
+    Value: !Select [1, !Split ["bucket/", !Ref VectorBucket]]
+  IndexArn:
+    Description: S3 Vectors index for chunk embeddings
+    Value: !Ref DocsIndex
+  IngestQueueUrl:
+    Description: SQS queue the indexer reads S3 events from
+    Value: !Ref IngestQueue
+  IndexerRepositoryUri:
+    Value: !GetAtt IndexerRepository.RepositoryUri
+  ApiRepositoryUri:
+    Value: !GetAtt ApiRepository.RepositoryUri
+  IndexerRoleArn:
+    Value: !GetAtt IndexerRole.Arn
+  ApiRoleArn:
+    Value: !GetAtt ApiRole.Arn

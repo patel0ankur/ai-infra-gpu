@@ -1,0 +1,79 @@
+# Reranker: BAAI/bge-reranker-base on vLLM. Reads a question and a chunk together -> one relevance score.
+# Third time-sliced GPU slice, next to Qwen (60%) and the embedder (15%), capped at 15%.
+# Apply with:  kubectl apply -f k8s/models/02-reranker.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reranker
+  namespace: rag
+  labels: {app: reranker}
+spec:
+  replicas: 2                                   # one per GPU node
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 0, maxUnavailable: 1}   # don't borrow a 4th GPU slice during updates
+  selector:
+    matchLabels: {app: reranker}
+  template:
+    metadata:
+      labels: {app: reranker}
+    spec:
+      nodeSelector: {workload: gpu}
+      tolerations:
+        - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}
+      affinity:
+        podAntiAffinity:                        # one reranker per GPU node
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector: {matchLabels: {app: reranker}}
+              topologyKey: kubernetes.io/hostname
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:v0.32.0       # same image as Qwen: already cached on the GPU nodes
+          command: ["vllm", "serve"]
+          args:
+            - BAAI/bge-reranker-base            # 278M parameters, a cross-encoder: question + chunk in, score out
+            - --served-model-name=bge-reranker
+            - --runner=pooling                  # scores text pairs (/v1/rerank, /score); doesn't generate text
+            - --host=0.0.0.0
+            - --port=8000
+            - --max-model-len=512               # question + chunk together must fit in 512 tokens
+            - --gpu-memory-utilization=0.15     # 15%; total on the GPU: 60 + 15 + 15 = 90%
+          env:
+            - name: VLLM_API_KEY
+              valueFrom: {secretKeyRef: {name: rag-models-key, key: key}}
+            - {name: HF_HOME, value: /models}
+          ports:
+            - {name: http, containerPort: 8000}
+          resources:
+            requests: {cpu: 500m, memory: 2Gi}
+            limits: {nvidia.com/gpu: 1, memory: 4Gi}   # 1 of 3 time-sliced slices
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 20
+          volumeMounts:
+            - {name: models, mountPath: /models}
+            - {name: dshm, mountPath: /dev/shm}
+      volumes:
+        - name: models
+          emptyDir: {sizeLimit: 4Gi}
+        - name: dshm
+          emptyDir: {medium: Memory, sizeLimit: 1Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reranker
+  namespace: rag
+  labels: {app: reranker}
+spec:
+  selector: {app: reranker}
+  ports:
+    - {name: http, port: 8000, targetPort: http}

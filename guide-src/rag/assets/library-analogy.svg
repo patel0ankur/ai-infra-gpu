@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 300" class="lb-svg" role="img" aria-labelledby="lb-title lb-desc" font-family="IBM Plex Sans, system-ui, sans-serif">
+<title id="lb-title">RAG explained as a library</title>
+<desc id="lb-desc">New books arrive and are ingested. Each book is cut into sections, which are chunks. Each section gets a label with title and chapter, which is enrichment. Each section gets a meaning code, its embedding, written as a row of numbers, a vector. All codes go into a catalogue sorted by meaning, the vector index. Asking "What does Milo eat?" sends you straight to the Food section of milo.txt.</desc>
+<style>
+.lb-svg{--l-fg:var(--fg,#0F172A);--l-muted:var(--muted,#475569);--l-bg:var(--bg,#FFFFFF);--l-card:var(--surface,#F8FAFC);--l-border:var(--border,#CBD5E1);--l-accent:var(--accent,#16A34A)}
+.lb-svg text{fill:var(--l-fg);font-size:12px}
+.lb-svg .t{font-weight:700;font-size:13px}
+.lb-svg .s{fill:var(--l-muted);font-size:11.5px}
+.lb-svg .term{font-weight:700;font-size:11px;letter-spacing:.06em;fill:var(--l-accent)}
+.lb-svg .mono{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--l-muted)}
+.lb-svg .mono-a{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--l-accent);font-weight:700}
+.lb-svg .card{fill:var(--l-card);stroke:var(--l-border);stroke-width:1}
+.lb-svg .key{fill:var(--l-bg);stroke:var(--l-accent);stroke-width:1.75}
+.lb-svg .ic{fill:none;stroke:var(--l-muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lb-svg .ic-a{fill:none;stroke:var(--l-accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lb-svg .fill-a{fill:var(--l-accent);opacity:.18}
+.lb-svg .flow{fill:none;stroke:var(--l-accent);stroke-width:2.25;stroke-dasharray:8 5;animation:lb-march 1.1s linear infinite}
+@keyframes lb-march{to{stroke-dashoffset:-26}}
+@media (prefers-reduced-motion:reduce){.lb-svg .flow{animation:none}}
+</style>
+<defs>
+<marker id="lb-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--l-accent)"/></marker>
+</defs>
+
+<!-- 1 New books -->
+<g transform="translate(20 20)">
+  <rect width="190" height="160" rx="10" class="card"/>
+  <text x="16" y="24" class="term">INGESTION</text>
+  <path class="ic" d="M30 50h16v56H30zM50 46h16v60H50zM70 54h16v52H70z"/>
+  <path class="ic" d="M26 108h66"/>
+  <text x="104" y="74" class="t">New books</text>
+  <text x="104" y="90" class="s">arrive</text>
+  <text x="16" y="136" class="s">the library takes them in</text>
+  <text x="16" y="152" class="mono">milo.txt</text>
+</g>
+
+<!-- 2 Sections -->
+<g transform="translate(240 20)">
+  <rect width="190" height="160" rx="10" class="card"/>
+  <text x="16" y="24" class="term">CHUNKS</text>
+  <rect x="18" y="44" width="70" height="16" rx="3" class="fill-a"/><rect x="18" y="64" width="70" height="16" rx="3" class="fill-a"/>
+  <rect x="18" y="84" width="70" height="16" rx="3" class="fill-a"/><rect x="18" y="104" width="70" height="16" rx="3" class="fill-a"/>
+  <text x="26" y="56" class="mono">about</text><text x="26" y="76" class="mono-a">food</text><text x="26" y="96" class="mono">dislikes</text><text x="26" y="116" class="mono">walks</text>
+  <text x="102" y="74" class="t">Cut into</text>
+  <text x="102" y="90" class="t">sections</text>
+  <text x="16" y="146" class="s">each section = one chunk</text>
+</g>
+
+<!-- 3 Labels -->
+<g transform="translate(460 20)">
+  <rect width="190" height="160" rx="10" class="card"/>
+  <text x="16" y="24" class="term">ENRICHMENT</text>
+  <text x="16" y="48" class="t">Each section gets a label</text>
+  <!-- luggage-style tag: hole on the left, three fields -->
+  <path class="ic-a" d="M30 60H160a8 8 0 0 1 8 8V122a8 8 0 0 1-8 8H30L16 115V75z"/>
+  <circle cx="30" cy="95" r="4" class="ic-a"/>
+  <text x="44" y="80" class="mono">source</text><text x="96" y="80" class="mono-a">milo.txt</text>
+  <text x="44" y="99" class="mono">section</text><text x="96" y="99" class="mono-a">Food</text>
+  <text x="44" y="118" class="mono">chunk</text><text x="96" y="118" class="mono-a">2</text>
+  <text x="16" y="150" class="s">stored as metadata</text>
+</g>
+
+<!-- 4 Meaning code -->
+<g transform="translate(680 20)">
+  <rect width="190" height="160" rx="10" class="card"/>
+  <text x="16" y="24" class="term">EMBEDDING → VECTOR</text>
+  <text x="16" y="56" class="t">Meaning code</text>
+  <rect x="16" y="68" width="158" height="26" rx="5" class="key"/>
+  <text x="95" y="85" text-anchor="middle" class="mono-a">[0.021, -0.113, …]</text>
+  <text x="16" y="116" class="s">a row of 384 numbers;</text>
+  <text x="16" y="132" class="s">similar meaning =</text>
+  <text x="16" y="148" class="s">similar numbers</text>
+</g>
+
+<!-- 5 Catalogue -->
+<g transform="translate(900 20)">
+  <rect width="180" height="160" rx="10" class="key"/>
+  <text x="16" y="24" class="term">VECTOR INDEX</text>
+  <path class="ic-a" d="M22 44h44v64H22zM22 60h44M22 76h44M22 92h44"/>
+  <text x="80" y="66" class="t">Catalogue</text>
+  <text x="80" y="82" class="s">sorted by</text>
+  <text x="80" y="98" class="s">meaning</text>
+  <text x="16" y="136" class="s">all the codes, searchable</text>
+  <text x="16" y="152" class="mono">S3 Vectors</text>
+</g>
+
+<!-- arrows between steps -->
+<path d="M212 100H236" class="flow" marker-end="url(#lb-ah)"/>
+<path d="M432 100H456" class="flow" marker-end="url(#lb-ah)"/>
+<path d="M652 100H676" class="flow" marker-end="url(#lb-ah)"/>
+<path d="M872 100H896" class="flow" marker-end="url(#lb-ah)"/>
+
+<!-- Question row -->
+<rect x="20" y="206" width="1060" height="78" rx="10" class="card"/>
+<text x="40" y="236" class="t">Ask: “What does Milo eat?”</text>
+<text x="40" y="256" class="s">the question gets its own meaning code</text>
+<path d="M300 244H560" class="flow" marker-end="url(#lb-ah)"/>
+<text x="430" y="234" text-anchor="middle" class="s">catalogue looks up the closest code</text>
+<rect x="574" y="222" width="490" height="44" rx="8" class="key"/>
+<text x="592" y="242" class="t">Straight to the Food section of milo.txt</text>
+<text x="592" y="258" class="mono">“Milo eats chicken every morning and rice at night…”</text>
+</svg>

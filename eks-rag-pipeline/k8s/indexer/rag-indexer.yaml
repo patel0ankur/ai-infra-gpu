@@ -1,0 +1,61 @@
+# rag-indexer: always-on consumer of S3 document events (S3 -> EventBridge -> SQS).
+# Rendered with envsubst: INDEXER_IMAGE, DOCS_BUCKET, QUEUE_URL, AWS_REGION.
+# AWS access comes from EKS Pod Identity (service account rag-indexer -> IndexerRole).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rag-indexer
+  namespace: rag
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-indexer
+  namespace: rag
+  labels: {app: rag-indexer}
+spec:
+  replicas: 1                      # one consumer: no two Pods index the same file at once
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: rag-indexer}
+  template:
+    metadata:
+      labels: {app: rag-indexer}
+    spec:
+      serviceAccountName: rag-indexer
+      nodeSelector: {workload: system}         # CPU work; the GPU work is done by the embedder
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: indexer
+          image: ${INDEXER_IMAGE}
+          env:
+            - {name: AWS_REGION, value: "${AWS_REGION}"}
+            - {name: DOCS_BUCKET, value: "${DOCS_BUCKET}"}
+            - {name: QUEUE_URL, value: "${QUEUE_URL}"}
+            - {name: VECTOR_BUCKET, value: rag-vectors}
+            - {name: VECTOR_INDEX, value: docs}
+            - {name: EMBEDDER_URL, value: "http://embedder.rag.svc.cluster.local:8000"}
+            - {name: EMBED_MODEL, value: bge-small}
+            - {name: CHUNK_MAX_TOKENS, value: "200"}
+            - {name: CHUNK_OVERLAP, value: "30"}
+            - name: VLLM_API_KEY
+              valueFrom: {secretKeyRef: {name: rag-models-key, key: key}}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {memory: 256Mi}
+          livenessProbe:                       # the poll loop touches /tmp/heartbeat every <= 20 s
+            exec: {command: ["sh", "-c", "test -n \"$(find /tmp/heartbeat -mmin -2)\""]}
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 16Mi}

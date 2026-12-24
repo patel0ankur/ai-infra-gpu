@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 320" class="rr-svg" role="img" aria-labelledby="rr-title rr-desc" font-family="IBM Plex Sans, system-ui, sans-serif">
+<title id="rr-title">Reranking: fast rough search first, precise re-sort second</title>
+<desc id="rr-desc">For the question "What does Milo eat?", S3 Vectors returns candidates in a rough order: milo#1 About Milo at distance 0.30, milo#3 Dislikes at 0.31, milo#2 Food at 0.33, and milo#4 Walks at 0.45. The reranker reads the question together with each candidate and re-sorts them: milo#2 Food scores 0.97, milo#3 Dislikes 0.71, milo#1 About Milo 0.22, milo#4 Walks 0.03. The best three go into the prompt as citations 1 to 3; Walks is dropped.</desc>
+<style>
+.rr-svg{--r-fg:var(--fg,#0F172A);--r-muted:var(--muted,#475569);--r-bg:var(--bg,#FFFFFF);--r-card:var(--surface,#F8FAFC);--r-border:var(--border,#CBD5E1);--r-accent:var(--accent,#16A34A)}
+.rr-svg text{fill:var(--r-fg);font-size:12px}
+.rr-svg .term{font-weight:700;font-size:11px;letter-spacing:.06em;fill:var(--r-muted)}
+.rr-svg .t{font-weight:700;font-size:13px}
+.rr-svg .s{fill:var(--r-muted);font-size:11.5px}
+.rr-svg .mono{font-family:JetBrains Mono, ui-monospace, monospace;font-size:11px;fill:var(--r-fg)}
+.rr-svg .mono-s{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--r-muted)}
+.rr-svg .mono-a{font-family:JetBrains Mono, ui-monospace, monospace;font-size:11px;fill:var(--r-accent);font-weight:700}
+.rr-svg .card{fill:var(--r-card);stroke:var(--r-border);stroke-width:1}
+.rr-svg .key{fill:var(--r-bg);stroke:var(--r-accent);stroke-width:1.75}
+.rr-svg .row{fill:var(--r-bg);stroke:var(--r-border);stroke-width:1}
+.rr-svg .row-a{fill:var(--r-bg);stroke:var(--r-accent);stroke-width:1.5}
+.rr-svg .row-x{fill:var(--r-bg);stroke:var(--r-border);stroke-width:1;stroke-dasharray:4 3;opacity:.7}
+.rr-svg .link{fill:none;stroke:var(--r-muted);stroke-width:1.5;opacity:.55}
+.rr-svg .link-a{fill:none;stroke:var(--r-accent);stroke-width:2.25;stroke-dasharray:8 5;animation:rr-march 1.1s linear infinite}
+.rr-svg .flow{fill:none;stroke:var(--r-accent);stroke-width:2.25;stroke-dasharray:8 5;animation:rr-march 1.1s linear infinite}
+.rr-svg .chip{fill:var(--r-accent)}
+.rr-svg .chip-t{fill:#FFFFFF;font-weight:700;font-size:11px}
+@keyframes rr-march{to{stroke-dashoffset:-26}}
+@media (prefers-reduced-motion:reduce){.rr-svg .flow,.rr-svg .link-a{animation:none}}
+</style>
+<defs>
+<marker id="rr-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--r-accent)"/></marker>
+</defs>
+
+<text x="20" y="22" class="s">Question: <tspan class="t">“What does Milo eat?”</tspan></text>
+
+<!-- Left: S3 Vectors candidates -->
+<rect x="20" y="36" width="290" height="250" rx="10" class="card"/>
+<image class="inv" href="icons/ui-layers.svg" x="34" y="46" width="20" height="20"/>
+<text x="62" y="61" class="term">S3 VECTORS · FAST, ROUGH</text>
+<rect x="34" y="74" width="262" height="32" rx="6" class="row"/><text x="46" y="94" class="mono">milo#1</text><text x="104" y="94" class="s">About Milo</text><text x="284" y="94" text-anchor="end" class="mono-s">0.30</text>
+<rect x="34" y="114" width="262" height="32" rx="6" class="row"/><text x="46" y="134" class="mono">milo#3</text><text x="104" y="134" class="s">Dislikes</text><text x="284" y="134" text-anchor="end" class="mono-s">0.31</text>
+<rect x="34" y="154" width="262" height="32" rx="6" class="row"/><text x="46" y="174" class="mono">milo#2</text><text x="104" y="174" class="s">Food</text><text x="284" y="174" text-anchor="end" class="mono-s">0.33</text>
+<rect x="34" y="194" width="262" height="32" rx="6" class="row"/><text x="46" y="214" class="mono">milo#4</text><text x="104" y="214" class="s">Walks</text><text x="284" y="214" text-anchor="end" class="mono-s">0.45</text>
+<text x="46" y="246" class="s">… up to 10 candidates, by distance</text>
+<text x="46" y="268" class="s">Food is only <tspan style="font-weight:700">3rd</tspan>: distances are close</text>
+
+<!-- Middle: reranker label -->
+<g transform="translate(330 36)">
+  <rect width="180" height="44" rx="10" class="key"/>
+  <image class="inv" href="icons/ui-gpu.svg" x="12" y="10" width="24" height="24"/>
+  <text x="44" y="20" class="t">Reranker</text>
+  <text x="44" y="35" class="mono-s">bge-reranker-base</text>
+</g>
+<text x="420" y="270" text-anchor="middle" class="s">reads the question</text>
+<text x="420" y="285" text-anchor="middle" class="s">with each chunk</text>
+
+<!-- re-sort links: left row → right row -->
+<path d="M298 90C420 90 420 210 532 210" class="link"/>
+<path d="M298 130C420 130 420 130 532 130" class="link"/>
+<path d="M298 170C420 170 420 90 532 90" class="link-a"/>
+<path d="M298 210C420 210 420 250 532 250" class="link"/>
+
+<!-- Right: reranked -->
+<rect x="530" y="36" width="320" height="250" rx="10" class="card"/>
+<text x="546" y="61" class="term">RERANKED · PRECISE</text>
+<rect x="544" y="74" width="292" height="32" rx="6" class="row-a"/><text x="556" y="94" class="mono-a">milo#2</text><text x="614" y="94" class="s">Food</text><text x="824" y="94" text-anchor="end" class="mono-a">0.97</text>
+<rect x="544" y="114" width="292" height="32" rx="6" class="row"/><text x="556" y="134" class="mono">milo#3</text><text x="614" y="134" class="s">Dislikes (broccoli)</text><text x="824" y="134" text-anchor="end" class="mono">0.71</text>
+<rect x="544" y="194" width="292" height="32" rx="6" class="row"/><text x="556" y="214" class="mono">milo#1</text><text x="614" y="214" class="s">About Milo</text><text x="824" y="214" text-anchor="end" class="mono">0.22</text>
+<rect x="544" y="234" width="292" height="32" rx="6" class="row-x"/><text x="556" y="254" class="mono-s">milo#4</text><text x="614" y="254" class="s">Walks · dropped</text><text x="824" y="254" text-anchor="end" class="mono-s">0.03</text>
+<text x="556" y="175" class="s">relevance score: <tspan style="font-weight:700">1 = answers it</tspan></text>
+
+<!-- arrow to prompt -->
+<path d="M852 150H884" class="flow" marker-end="url(#rr-ah)"/>
+
+<!-- Prompt -->
+<rect x="888" y="36" width="192" height="250" rx="10" class="key"/>
+<text x="904" y="61" class="term">PROMPT · BEST 3</text>
+<circle cx="914" cy="92" r="10" class="chip"/><text x="914" y="96" text-anchor="middle" class="chip-t">1</text><text x="932" y="96" class="mono">milo#2 Food</text>
+<circle cx="914" cy="124" r="10" class="chip"/><text x="914" y="128" text-anchor="middle" class="chip-t">2</text><text x="932" y="128" class="mono">milo#3 Dislikes</text>
+<circle cx="914" cy="156" r="10" class="chip"/><text x="914" y="160" text-anchor="middle" class="chip-t">3</text><text x="932" y="160" class="mono">milo#1 About</text>
+<text x="904" y="196" class="s">+ the question</text>
+<text x="904" y="230" class="s">numbered so the</text>
+<text x="904" y="246" class="s">answer can cite</text>
+<text x="904" y="262" class="s">them as [1] [2] [3]</text>
+</svg>

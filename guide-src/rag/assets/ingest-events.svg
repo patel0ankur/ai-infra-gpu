@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 320" class="ie-svg" role="img" aria-labelledby="ie-title ie-desc" font-family="IBM Plex Sans, system-ui, sans-serif">
+<title id="ie-title">Automatic indexing: from an S3 upload to a searchable vector</title>
+<desc id="ie-desc">A file is uploaded to or deleted from the documents bucket. S3 sends an event to EventBridge. The rule rag-documents-changed matches Object Created and Object Deleted and puts the event in the SQS queue rag-ingest. The rag-indexer Pod long-polls the queue, chunks and enriches the file, asks the embedder on the GPU for 384 numbers per chunk, and writes or deletes the vectors in the S3 Vectors index docs. An event that fails three times moves to the dead-letter queue rag-ingest-dlq. At start-up the indexer also reconciles the whole bucket with the index.</desc>
+<style>
+.ie-svg{--e-fg:var(--fg,#0F172A);--e-muted:var(--muted,#475569);--e-bg:var(--bg,#FFFFFF);--e-card:var(--surface,#F8FAFC);--e-border:var(--border,#CBD5E1);--e-accent:var(--accent,#16A34A)}
+.ie-svg text{fill:var(--e-fg);font-size:12px}
+.ie-svg .term{font-weight:700;font-size:11px;letter-spacing:.06em;fill:var(--e-muted)}
+.ie-svg .t{font-weight:700;font-size:13px}
+.ie-svg .s{fill:var(--e-muted);font-size:11.5px}
+.ie-svg .mono{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--e-fg)}
+.ie-svg .mono-a{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--e-accent);font-weight:700}
+.ie-svg .card{fill:var(--e-card);stroke:var(--e-border);stroke-width:1}
+.ie-svg .key{fill:var(--e-bg);stroke:var(--e-accent);stroke-width:1.75}
+.ie-svg .side{fill:var(--e-bg);stroke:var(--e-border);stroke-width:1;stroke-dasharray:4 3}
+.ie-svg .flow{fill:none;stroke:var(--e-accent);stroke-width:2.25;stroke-dasharray:8 5;animation:ie-march 1.1s linear infinite}
+.ie-svg .fail{fill:none;stroke:var(--e-muted);stroke-width:1.5;stroke-dasharray:4 4}
+@keyframes ie-march{to{stroke-dashoffset:-26}}
+@media (prefers-reduced-motion:reduce){.ie-svg .flow{animation:none}}
+</style>
+<defs>
+<marker id="ie-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--e-accent)"/></marker>
+<marker id="ie-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--e-muted)"/></marker>
+</defs>
+
+<!-- 1 Documents bucket -->
+<g transform="translate(20 40)">
+  <rect width="175" height="130" rx="10" class="card"/>
+  <text x="16" y="24" class="term">1 · S3 BUCKET</text>
+  <text x="16" y="50" class="t">rag-documents</text>
+  <text x="16" y="74" class="s">you upload or delete</text>
+  <text x="16" y="91" class="s">a file</text>
+  <text x="16" y="116" class="mono">elm-street-vet.txt</text>
+</g>
+<path d="M197 105H224" class="flow" marker-end="url(#ie-ah)"/>
+
+<!-- 2 EventBridge -->
+<g transform="translate(228 40)">
+  <rect width="175" height="130" rx="10" class="card"/>
+  <text x="16" y="24" class="term">2 · EVENTBRIDGE</text>
+  <text x="16" y="50" class="t">rule</text>
+  <text x="16" y="68" class="mono">rag-documents-changed</text>
+  <text x="16" y="94" class="s">matches only:</text>
+  <text x="16" y="112" class="mono-a">Object Created</text>
+  <text x="16" y="126" class="mono-a">Object Deleted</text>
+</g>
+<path d="M405 105H432" class="flow" marker-end="url(#ie-ah)"/>
+
+<!-- 3 SQS -->
+<g transform="translate(436 40)">
+  <rect width="175" height="130" rx="10" class="card"/>
+  <text x="16" y="24" class="term">3 · SQS QUEUE</text>
+  <text x="16" y="50" class="t">rag-ingest</text>
+  <text x="16" y="74" class="s">keeps each event until</text>
+  <text x="16" y="91" class="s">the indexer says "done"</text>
+  <text x="16" y="116" class="s">survives Pod restarts</text>
+</g>
+<path d="M613 105H640" class="flow" marker-end="url(#ie-ah)"/>
+
+<!-- 4 Indexer -->
+<g transform="translate(644 40)">
+  <rect width="225" height="130" rx="10" class="key"/>
+  <text x="16" y="24" class="term">4 · RAG-INDEXER POD</text>
+  <text x="16" y="50" class="t">chunk → enrich → embed</text>
+  <text x="16" y="74" class="s">long-polls the queue (20 s)</text>
+  <text x="16" y="91" class="s">changed file: replace its chunks</text>
+  <text x="16" y="108" class="s">deleted file: remove its chunks</text>
+  <text x="16" y="124" class="mono-a">at start-up: reconcile all</text>
+</g>
+<path d="M871 105H898" class="flow" marker-end="url(#ie-ah)"/>
+
+<!-- 5 S3 Vectors -->
+<g transform="translate(902 40)">
+  <rect width="178" height="130" rx="10" class="card"/>
+  <text x="16" y="24" class="term">5 · S3 VECTORS</text>
+  <text x="16" y="50" class="t">rag-vectors / docs</text>
+  <text x="16" y="74" class="s">one vector per chunk</text>
+  <text x="16" y="98" class="mono">key milo.txt#2</text>
+  <text x="16" y="122" class="mono-a">searchable in ~2 s</text>
+</g>
+
+<!-- DLQ below SQS -->
+<path d="M523 172V218" class="fail" marker-end="url(#ie-am)"/>
+<text x="532" y="200" class="s">fails 3 times</text>
+<g transform="translate(436 222)">
+  <rect width="175" height="62" rx="10" class="side"/>
+  <text x="16" y="24" class="term">DEAD-LETTER QUEUE</text>
+  <text x="16" y="46" class="mono">rag-ingest-dlq</text>
+</g>
+
+<!-- Embedder below indexer -->
+<path d="M756 174V218" class="flow" marker-start="url(#ie-ah)" marker-end="url(#ie-ah)"/>
+<text x="766" y="200" class="s">text → 384 numbers</text>
+<g transform="translate(644 222)">
+  <rect width="225" height="62" rx="10" class="side"/>
+  <text x="16" y="24" class="term">EMBEDDER · GPU SLICE</text>
+  <text x="16" y="46" class="mono">embedder.rag.svc:8000</text>
+</g>
+
+<text x="20" y="306" class="s">Every arrow is one hop; the Pod opens no port. It only calls out to SQS, S3, the embedder and S3 Vectors, with the rag-indexer IAM role (Pod Identity).</text>
+</svg>

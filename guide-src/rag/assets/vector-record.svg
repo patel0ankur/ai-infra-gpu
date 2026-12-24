@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 300" class="vr-svg" role="img" aria-labelledby="vr-title vr-desc" font-family="IBM Plex Sans, system-ui, sans-serif">
+<title id="vr-title">One record in the vector index</title>
+<desc id="vr-desc">Each stored record has three parts. The key, milo#2, is a unique ID made of the document and chunk number. The vector is 384 numbers starting 0.021, -0.113, 0.087; it is what the search compares. The metadata holds source milo.txt, section Food, and the chunk text "Milo eats chicken every morning and rice at night"; it is returned with each search result, because a vector can't be turned back into words.</desc>
+<style>
+.vr-svg{--v-fg:var(--fg,#0F172A);--v-muted:var(--muted,#475569);--v-bg:var(--bg,#FFFFFF);--v-card:var(--surface,#F8FAFC);--v-border:var(--border,#CBD5E1);--v-accent:var(--accent,#16A34A)}
+.vr-svg text{fill:var(--v-fg);font-size:12px}
+.vr-svg .h{font-weight:700;font-size:14px}
+.vr-svg .lbl{font-weight:700;font-size:11px;letter-spacing:.08em;fill:var(--v-muted)}
+.vr-svg .t{font-weight:600;font-size:12.5px}
+.vr-svg .s{fill:var(--v-muted);font-size:11.5px}
+.vr-svg .mono{font-family:JetBrains Mono, ui-monospace, monospace;font-size:12px;fill:var(--v-fg)}
+.vr-svg .mono-s{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--v-muted)}
+.vr-svg .mono-a{font-family:JetBrains Mono, ui-monospace, monospace;font-size:12px;fill:var(--v-accent);font-weight:700}
+.vr-svg .outer{fill:var(--v-card);stroke:var(--v-border);stroke-width:1}
+.vr-svg .row{fill:var(--v-bg);stroke:var(--v-border);stroke-width:1}
+.vr-svg .key{fill:var(--v-bg);stroke:var(--v-accent);stroke-width:1.75}
+.vr-svg .chip{fill:var(--v-accent);opacity:.14;stroke:var(--v-accent);stroke-opacity:.6}
+.vr-svg .kv{fill:var(--v-card);stroke:var(--v-border)}
+.vr-svg .c1{fill:var(--v-accent);opacity:.85}.vr-svg .c2{fill:var(--v-accent);opacity:.55}.vr-svg .c3{fill:var(--v-accent);opacity:.3}.vr-svg .c4{fill:var(--v-muted);opacity:.35}.vr-svg .c5{fill:var(--v-muted);opacity:.18}
+.vr-svg .note{fill:none;stroke:var(--v-muted);stroke-width:1.25;stroke-dasharray:4 3}
+.vr-svg .badge{fill:var(--v-accent)}
+.vr-svg .badge-t{fill:#FFFFFF;font-weight:700;font-size:11px}
+</style>
+<defs>
+<marker id="vr-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--v-muted)"/></marker>
+</defs>
+
+<!-- Record -->
+<rect x="20" y="16" width="740" height="268" rx="12" class="outer"/>
+<image class="inv" href="icons/ui-layers.svg" x="36" y="28" width="20" height="20"/>
+<text x="64" y="43" class="h">One record in the S3 Vectors index</text>
+
+<!-- KEY -->
+<rect x="36" y="60" width="708" height="46" rx="8" class="row"/>
+<text x="52" y="88" class="lbl">KEY</text>
+<rect x="150" y="70" width="96" height="26" rx="13" class="chip"/>
+<text x="198" y="88" text-anchor="middle" class="mono-a">milo#2</text>
+<text x="262" y="88" class="s">document <tspan class="t">milo</tspan> · chunk <tspan class="t">2</tspan></text>
+
+<!-- VECTOR -->
+<rect x="36" y="116" width="708" height="62" rx="8" class="key"/>
+<text x="52" y="152" class="lbl">VECTOR</text>
+<g transform="translate(150 128)">
+  <rect x="0" y="0" width="14" height="38" rx="2" class="c3"/><rect x="16" y="0" width="14" height="38" rx="2" class="c5"/><rect x="32" y="0" width="14" height="38" rx="2" class="c2"/>
+  <rect x="48" y="0" width="14" height="38" rx="2" class="c4"/><rect x="64" y="0" width="14" height="38" rx="2" class="c1"/><rect x="80" y="0" width="14" height="38" rx="2" class="c5"/>
+  <rect x="96" y="0" width="14" height="38" rx="2" class="c3"/><rect x="112" y="0" width="14" height="38" rx="2" class="c2"/><rect x="128" y="0" width="14" height="38" rx="2" class="c4"/>
+  <rect x="144" y="0" width="14" height="38" rx="2" class="c1"/><rect x="160" y="0" width="14" height="38" rx="2" class="c5"/><rect x="176" y="0" width="14" height="38" rx="2" class="c3"/>
+  <rect x="192" y="0" width="14" height="38" rx="2" class="c2"/><rect x="208" y="0" width="14" height="38" rx="2" class="c4"/>
+  <text x="232" y="24" class="mono-s">…</text>
+  <rect x="252" y="0" width="14" height="38" rx="2" class="c2"/><rect x="268" y="0" width="14" height="38" rx="2" class="c5"/><rect x="284" y="0" width="14" height="38" rx="2" class="c1"/>
+</g>
+<text x="462" y="142" class="mono">[0.021, -0.113, 0.087, …]</text>
+<text x="462" y="162" class="s"><tspan class="t">384 numbers</tspan> · each bar is one number (a few shown)</text>
+
+<!-- METADATA -->
+<rect x="36" y="188" width="708" height="84" rx="8" class="row"/>
+<text x="52" y="222" class="lbl">METADATA</text>
+<rect x="150" y="200" width="160" height="26" rx="6" class="kv"/>
+<text x="162" y="218" class="mono-s">source</text><text x="214" y="218" class="mono">milo.txt</text>
+<rect x="320" y="200" width="150" height="26" rx="6" class="kv"/>
+<text x="332" y="218" class="mono-s">section</text><text x="392" y="218" class="mono">Food</text>
+<rect x="150" y="234" width="580" height="26" rx="6" class="kv"/>
+<text x="162" y="252" class="mono-s">text</text><text x="200" y="252" class="mono">“Milo eats chicken every morning and rice at night…”</text>
+
+<!-- Annotations -->
+<path d="M748 83H804" class="note" marker-end="url(#vr-ah)" transform="rotate(180 776 83)"/>
+<circle cx="822" cy="83" r="10" class="badge"/><text x="822" y="87" text-anchor="middle" class="badge-t">1</text>
+<text x="842" y="80" class="t">Unique ID</text>
+<text x="842" y="96" class="s">re-indexing milo.txt overwrites it</text>
+
+<path d="M748 147H804" class="note" marker-end="url(#vr-ah)" transform="rotate(180 776 147)"/>
+<circle cx="822" cy="147" r="10" class="badge"/><text x="822" y="151" text-anchor="middle" class="badge-t">2</text>
+<text x="842" y="144" class="t">What is searched</text>
+<text x="842" y="160" class="s">compared with the question's 384 numbers</text>
+
+<path d="M748 230H804" class="note" marker-end="url(#vr-ah)" transform="rotate(180 776 230)"/>
+<circle cx="822" cy="230" r="10" class="badge"/><text x="822" y="234" text-anchor="middle" class="badge-t">3</text>
+<text x="842" y="227" class="t">Returned with the result</text>
+<text x="842" y="243" class="s">for citations and the prompt; numbers</text>
+<text x="842" y="258" class="s">can't be turned back into words</text>
+</svg>

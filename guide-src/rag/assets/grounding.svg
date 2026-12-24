@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 350" class="gr-svg" role="img" aria-labelledby="gr-title gr-desc" font-family="IBM Plex Sans, system-ui, sans-serif">
+<title id="gr-title">A grounded prompt and its two possible outcomes</title>
+<desc id="gr-desc">rag-api builds a prompt: an instruction to answer only from the context and to say so if the answer isn't there, then three numbered chunks from milo.txt about food, dislikes and Milo himself, then the question. When the answer is in the chunks, the model answers "Milo eats chicken every morning and rice at night [1], and he won't eat broccoli [2]". When it isn't, for example "What is Milo's favourite toy?", a grounded answer says the documents don't contain enough information, while an ungrounded model would make up "Milo loves his red ball", a hallucination.</desc>
+<style>
+.gr-svg{--g-fg:var(--fg,#0F172A);--g-muted:var(--muted,#475569);--g-bg:var(--bg,#FFFFFF);--g-card:var(--surface,#F8FAFC);--g-border:var(--border,#CBD5E1);--g-accent:var(--accent,#16A34A);--g-bad:#DC2626}
+.gr-svg text{fill:var(--g-fg);font-size:12px}
+.gr-svg .term{font-weight:700;font-size:11px;letter-spacing:.06em;fill:var(--g-muted)}
+.gr-svg .t{font-weight:700;font-size:13px}
+.gr-svg .s{fill:var(--g-muted);font-size:11.5px}
+.gr-svg .mono{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--g-fg)}
+.gr-svg .mono-s{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--g-muted)}
+.gr-svg .mono-a{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--g-accent);font-weight:700}
+.gr-svg .card{fill:var(--g-card);stroke:var(--g-border);stroke-width:1}
+.gr-svg .key{fill:var(--g-bg);stroke:var(--g-accent);stroke-width:1.75}
+.gr-svg .row{fill:var(--g-bg);stroke:var(--g-border);stroke-width:1}
+.gr-svg .instr{fill:var(--g-accent);opacity:.1;stroke:var(--g-accent);stroke-opacity:.5}
+.gr-svg .bad{fill:var(--g-bg);stroke:var(--g-bad);stroke-width:1.25;stroke-dasharray:4 3}
+.gr-svg .bad-t{fill:var(--g-bad);font-weight:700;font-size:11px}
+.gr-svg .ok-t{fill:var(--g-accent);font-weight:700;font-size:11px}
+.gr-svg .chip{fill:var(--g-accent)}
+.gr-svg .chip-t{fill:#FFFFFF;font-weight:700;font-size:10.5px}
+.gr-svg .flow{fill:none;stroke:var(--g-accent);stroke-width:2.25;stroke-dasharray:8 5;animation:gr-march 1.1s linear infinite}
+@keyframes gr-march{to{stroke-dashoffset:-26}}
+@media (prefers-reduced-motion:reduce){.gr-svg .flow{animation:none}}
+</style>
+<defs>
+<marker id="gr-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--g-accent)"/></marker>
+</defs>
+
+<!-- Prompt -->
+<rect x="20" y="20" width="500" height="310" rx="10" class="card"/>
+<text x="36" y="44" class="term">THE PROMPT RAG-API BUILDS</text>
+
+<rect x="34" y="56" width="472" height="46" rx="6" class="instr"/>
+<text x="46" y="75" class="mono">Answer only from the context below. If it doesn't</text>
+<text x="46" y="91" class="mono">contain the answer, say so. Don't guess.</text>
+<text x="500" y="75" text-anchor="end" class="ok-t">rule</text>
+
+<text x="36" y="124" class="term">CONTEXT · THE BEST 3 CHUNKS</text>
+<rect x="34" y="134" width="472" height="30" rx="6" class="row"/>
+<circle cx="52" cy="149" r="9" class="chip"/><text x="52" y="153" text-anchor="middle" class="chip-t">1</text>
+<text x="68" y="153" class="mono">Milo eats chicken every morning and rice at night.</text>
+<rect x="34" y="170" width="472" height="30" rx="6" class="row"/>
+<circle cx="52" cy="185" r="9" class="chip"/><text x="52" y="189" text-anchor="middle" class="chip-t">2</text>
+<text x="68" y="189" class="mono">He won't touch broccoli, even with gravy.</text>
+<rect x="34" y="206" width="472" height="30" rx="6" class="row"/>
+<circle cx="52" cy="221" r="9" class="chip"/><text x="52" y="225" text-anchor="middle" class="chip-t">3</text>
+<text x="68" y="225" class="mono">Milo is a golden retriever, age 4, from Ohio.</text>
+<text x="500" y="153" text-anchor="end" class="mono-s">milo#2</text>
+<text x="500" y="189" text-anchor="end" class="mono-s">milo#3</text>
+<text x="500" y="225" text-anchor="end" class="mono-s">milo#1</text>
+
+<text x="36" y="262" class="term">QUESTION</text>
+<rect x="34" y="272" width="472" height="40" rx="20" class="row"/>
+<text x="52" y="297" class="t">“What does Milo eat?”</text>
+<text x="300" y="297" class="s">or another question</text>
+
+<!-- arrows to outcomes -->
+<path d="M522 110H560" class="flow" marker-end="url(#gr-ah)"/>
+<path d="M522 250H560" class="flow" marker-end="url(#gr-ah)"/>
+
+<!-- Outcome A: answer is in the context -->
+<rect x="564" y="20" width="516" height="140" rx="10" class="key"/>
+<text x="580" y="44" class="term">ANSWER IS IN THE CONTEXT</text>
+<text x="580" y="68" class="s">Question: <tspan class="t">“What does Milo eat?”</tspan></text>
+<rect x="578" y="80" width="488" height="48" rx="6" class="row"/>
+<text x="592" y="100" class="mono">Milo eats chicken every morning and rice at night</text>
+<text x="592" y="117" class="mono"><tspan class="mono-a">[1]</tspan>, and he won't eat broccoli <tspan class="mono-a">[2]</tspan>.</text>
+<text x="580" y="148" class="ok-t">✓ grounded: every claim comes from a numbered chunk</text>
+
+<!-- Outcome B: answer is NOT in the context -->
+<rect x="564" y="176" width="516" height="154" rx="10" class="card"/>
+<text x="580" y="200" class="term">ANSWER IS NOT IN THE CONTEXT</text>
+<text x="580" y="222" class="s">Question: <tspan class="t">“What is Milo's favourite toy?”</tspan></text>
+<rect x="578" y="232" width="488" height="34" rx="6" class="key"/>
+<text x="592" y="254" class="mono">The provided documents don't contain enough information.</text>
+<text x="1056" y="254" text-anchor="end" class="ok-t">✓</text>
+<rect x="578" y="274" width="488" height="34" rx="6" class="bad"/>
+<text x="592" y="296" class="mono" style="text-decoration:line-through">Milo loves his red ball.</text>
+<text x="1056" y="296" text-anchor="end" class="bad-t">✗ made up (hallucination)</text>
+<text x="580" y="322" class="s">a grounded RAG says “I don't know” instead of guessing</text>
+</svg>

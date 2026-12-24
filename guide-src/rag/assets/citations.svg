@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 260" class="ct-svg" role="img" aria-labelledby="ct-title ct-desc" font-family="IBM Plex Sans, system-ui, sans-serif">
+<title id="ct-title">Citations link each part of the answer to its source</title>
+<desc id="ct-desc">The answer "Milo eats chicken every morning and rice at night [1], and he won't eat broccoli [2]" carries two numbered markers. Marker 1 points to milo.txt, section Food, chunk milo#2, with the snippet "Milo eats chicken every morning and rice at night". Marker 2 points to milo.txt, section Dislikes, chunk milo#3, with the snippet "He won't touch broccoli, even with gravy". Chunk 3 was in the prompt but not used, so it isn't cited.</desc>
+<style>
+.ct-svg{--c-fg:var(--fg,#0F172A);--c-muted:var(--muted,#475569);--c-bg:var(--bg,#FFFFFF);--c-card:var(--surface,#F8FAFC);--c-border:var(--border,#CBD5E1);--c-accent:var(--accent,#16A34A)}
+.ct-svg text{fill:var(--c-fg);font-size:12px}
+.ct-svg .term{font-weight:700;font-size:11px;letter-spacing:.06em;fill:var(--c-muted)}
+.ct-svg .t{font-weight:700;font-size:13px}
+.ct-svg .ans{font-size:14px}
+.ct-svg .s{fill:var(--c-muted);font-size:11.5px}
+.ct-svg .mono{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--c-fg)}
+.ct-svg .mono-s{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--c-muted)}
+.ct-svg .card{fill:var(--c-card);stroke:var(--c-border);stroke-width:1}
+.ct-svg .key{fill:var(--c-bg);stroke:var(--c-accent);stroke-width:1.75}
+.ct-svg .row{fill:var(--c-bg);stroke:var(--c-border);stroke-width:1}
+.ct-svg .faded{fill:var(--c-bg);stroke:var(--c-border);stroke-width:1;stroke-dasharray:4 3;opacity:.7}
+.ct-svg .chip{fill:var(--c-accent)}
+.ct-svg .chip-t{fill:#FFFFFF;font-weight:700;font-size:11px}
+.ct-svg .link{fill:none;stroke:var(--c-accent);stroke-width:2;stroke-dasharray:7 5;animation:ct-march 1.1s linear infinite}
+@keyframes ct-march{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){.ct-svg .link{animation:none}}
+</style>
+
+<!-- Answer -->
+<rect x="20" y="20" width="440" height="220" rx="10" class="key"/>
+<text x="36" y="44" class="term">THE ANSWER</text>
+<text x="36" y="80" class="ans">Milo eats chicken every morning and</text>
+<text x="36" y="104" class="ans">rice at night</text>
+<circle cx="140" cy="99" r="11" class="chip"/><text x="140" y="103" text-anchor="middle" class="chip-t">1</text>
+<text x="156" y="104" class="ans">, and he won't eat</text>
+<text x="36" y="128" class="ans">broccoli</text>
+<circle cx="110" cy="123" r="11" class="chip"/><text x="110" y="127" text-anchor="middle" class="chip-t">2</text>
+<text x="126" y="128" class="ans">.</text>
+<text x="36" y="176" class="s">Like footnotes in a book: each number says</text>
+<text x="36" y="192" class="s">which piece of your documents a claim came from,</text>
+<text x="36" y="208" class="s">so you can open it and check.</text>
+
+<!-- links -->
+<path d="M462 99C492 99 488 70 518 70" class="link"/>
+<path d="M462 123C492 123 488 150 518 150" class="link"/>
+
+<!-- Citation 1 -->
+<g transform="translate(520 20)">
+  <rect width="560" height="96" rx="10" class="row"/>
+  <circle cx="24" cy="26" r="11" class="chip"/><text x="24" y="30" text-anchor="middle" class="chip-t">1</text>
+  <text x="44" y="31" class="t">milo.txt</text><text x="112" y="31" class="s">· section <tspan style="font-weight:700">Food</tspan></text><text x="544" y="31" text-anchor="end" class="mono-s">milo#2</text>
+  <rect x="16" y="46" width="528" height="36" rx="6" class="card"/>
+  <text x="30" y="69" class="mono">“Milo eats chicken every morning and rice at night.”</text>
+</g>
+
+<!-- Citation 2 -->
+<g transform="translate(520 124)">
+  <rect width="560" height="96" rx="10" class="row"/>
+  <circle cx="24" cy="26" r="11" class="chip"/><text x="24" y="30" text-anchor="middle" class="chip-t">2</text>
+  <text x="44" y="31" class="t">milo.txt</text><text x="112" y="31" class="s">· section <tspan style="font-weight:700">Dislikes</tspan></text><text x="544" y="31" text-anchor="end" class="mono-s">milo#3</text>
+  <rect x="16" y="46" width="528" height="36" rx="6" class="card"/>
+  <text x="30" y="69" class="mono">“He won't touch broccoli, even with gravy.”</text>
+</g>
+
+<text x="530" y="246" class="s">Chunk [3] (About Milo) was in the prompt but wasn't needed, so it isn't cited.</text>
+</svg>

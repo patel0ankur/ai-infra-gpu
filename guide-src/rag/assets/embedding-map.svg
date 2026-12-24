@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 368" class="em-svg" role="img" aria-labelledby="em-title em-desc" font-family="IBM Plex Sans, system-ui, sans-serif">
+<title id="em-title">A meaning map: texts with similar meaning sit close together</title>
+<desc id="em-desc">An illustration of embeddings as points on a map with two directions, about food and about dogs. "Milo eats chicken every morning" and "My dog loves meat for breakfast" sit close together at high food and high dog. "Milo goes for a walk in the park" is high on dog but low on food. "The GPU runs the LLM" sits far away in the corner, unrelated. The question "What does Milo eat?" lands right next to the two food sentences, so those are the ones retrieved.</desc>
+<style>
+.em-svg{--e-fg:var(--fg,#0F172A);--e-muted:var(--muted,#475569);--e-bg:var(--bg,#FFFFFF);--e-card:var(--surface,#F8FAFC);--e-border:var(--border,#CBD5E1);--e-accent:var(--accent,#16A34A)}
+.em-svg text{fill:var(--e-fg);font-size:12px}
+.em-svg .t{font-weight:600;font-size:12.5px}
+.em-svg .s{fill:var(--e-muted);font-size:11.5px}
+.em-svg .mono{font-family:JetBrains Mono, ui-monospace, monospace;font-size:10.5px;fill:var(--e-muted)}
+.em-svg .plot{fill:var(--e-card);stroke:var(--e-border);stroke-width:1}
+.em-svg .grid{stroke:var(--e-border);stroke-width:1;stroke-dasharray:3 4}
+.em-svg .axis{stroke:var(--e-muted);stroke-width:1.5}
+.em-svg .dot{fill:var(--e-bg);stroke:var(--e-muted);stroke-width:2}
+.em-svg .dot-a{fill:var(--e-accent)}
+.em-svg .q{fill:var(--e-accent)}
+.em-svg .near{fill:none;stroke:var(--e-accent);stroke-width:2;stroke-dasharray:6 4;animation:em-march 1.2s linear infinite}
+.em-svg .far{fill:none;stroke:var(--e-border);stroke-width:1.5;stroke-dasharray:3 4}
+.em-svg .zone{fill:var(--e-accent);opacity:.08;stroke:var(--e-accent);stroke-opacity:.5;stroke-dasharray:4 4}
+.em-svg .card{fill:var(--e-bg);stroke:var(--e-border);stroke-width:1}
+@keyframes em-march{to{stroke-dashoffset:-20}}
+@media (prefers-reduced-motion:reduce){.em-svg .near{animation:none}}
+</style>
+<defs>
+<marker id="em-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--e-muted)"/></marker>
+</defs>
+
+<!-- Plot area -->
+<rect x="70" y="20" width="560" height="330" rx="10" class="plot"/>
+<line x1="70" y1="185" x2="630" y2="185" class="grid"/>
+<line x1="350" y1="20" x2="350" y2="350" class="grid"/>
+<line x1="90" y1="330" x2="610" y2="330" class="axis" marker-end="url(#em-ah)"/>
+<line x1="90" y1="330" x2="90" y2="40" class="axis" marker-end="url(#em-ah)"/>
+<text x="610" y="346" text-anchor="end" class="s">more about <tspan class="t">food</tspan> →</text>
+<text x="76" y="190" class="s" transform="rotate(-90 76 190)" text-anchor="middle">more about <tspan class="t">dogs</tspan> →</text>
+
+<!-- near zone -->
+<ellipse cx="520" cy="80" rx="96" ry="48" class="zone"/>
+
+<!-- points -->
+<circle cx="535" cy="70" r="8" class="dot-a"/>
+<text x="470" y="44" text-anchor="middle" class="t">“Milo eats chicken every morning”</text>
+<circle cx="505" cy="100" r="8" class="dot-a"/>
+<text x="500" y="146" text-anchor="middle" class="t">“My dog loves meat for breakfast”</text>
+
+<circle cx="200" cy="88" r="8" class="dot"/>
+<text x="200" y="118" text-anchor="middle" class="t">“Milo goes for a walk</text>
+<text x="200" y="133" text-anchor="middle" class="t">in the park”</text>
+
+<circle cx="140" cy="300" r="8" class="dot"/>
+<text x="156" y="304" class="t">“The GPU runs the LLM”</text>
+
+<!-- question -->
+<path d="M560 98l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" class="q"/>
+<text x="584" y="114" class="t" style="fill:var(--e-accent)">question</text>
+
+<!-- distances from the question -->
+<path d="M560 106L537 74" class="near"/>
+<path d="M560 108L513 102" class="near"/>
+<path d="M556 110L210 88" class="far"/>
+<path d="M556 116L148 296" class="far"/>
+
+<!-- Side panel -->
+<g transform="translate(660 20)">
+  <rect width="420" height="330" rx="10" class="card"/>
+  <text x="18" y="30" class="t">The question “What does Milo eat?” ★</text>
+  <text x="18" y="48" class="s">is embedded the same way and lands on the map.</text>
+  <text x="18" y="78" class="t">Closest = retrieved</text>
+  <circle cx="26" cy="98" r="6" class="dot-a"/><text x="40" y="102" class="s">Milo eats chicken every morning</text><text x="402" y="102" text-anchor="end" class="mono">very close</text>
+  <circle cx="26" cy="120" r="6" class="dot-a"/><text x="40" y="124" class="s">My dog loves meat for breakfast</text><text x="402" y="124" text-anchor="end" class="mono">very close</text>
+  <text x="18" y="156" class="t">Not retrieved</text>
+  <circle cx="26" cy="176" r="6" class="dot"/><text x="40" y="180" class="s">Milo goes for a walk in the park</text><text x="402" y="180" text-anchor="end" class="mono">same dog, other topic</text>
+  <circle cx="26" cy="198" r="6" class="dot"/><text x="40" y="202" class="s">The GPU runs the LLM</text><text x="402" y="202" text-anchor="end" class="mono">unrelated</text>
+  <line x1="18" y1="226" x2="402" y2="226" class="grid"/>
+  <text x="18" y="252" class="s">“My dog loves meat” shares <tspan class="t">no words</tspan> with “Milo eats</text>
+  <text x="18" y="268" class="s">chicken”, yet it's right next to it: same <tspan class="t">meaning</tspan>.</text>
+  <text x="18" y="296" class="s">This map has 2 directions. A real embedding has <tspan class="t">384</tspan>,</text>
+  <text x="18" y="312" class="s">and the directions have no names; the idea is the same.</text>
+</g>
+</svg>
