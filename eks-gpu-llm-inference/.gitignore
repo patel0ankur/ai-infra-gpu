@@ -17,6 +17,6 @@ kubeconfig*
 *.key
 *-rendered.yaml
 
-# Local guide output (kept outside this repo)
+# Local guide output
 *.html
-!docs/index.html
+!guide.html

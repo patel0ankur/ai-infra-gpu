@@ -5,8 +5,7 @@
     python3 guide-src/build.py rag eks    # some guides
 
 Sources:  guide-src/<guide>/GUIDE.md (+ header.html, template.html, assets/); icons in guide-src/shared/icons
-Output:   <project>/guide.html, next to the project files it links to (the EKS guide is also written to
-          eks-gpu-llm-inference/docs/index.html for its GitHub Pages site, with links to GitHub)
+Output:   <project>/guide.html, next to the project files it links to
 Requires pandoc + python3.
 
 GUIDE.md is split at top-level "# " headings (outside code fences); each part in PAGES becomes a sidebar
@@ -81,9 +80,7 @@ DLAMI_PAGES = [
 
 GUIDES = {
     "eks": dict(
-        src="eks", out={"eks-gpu-llm-inference/guide.html": {"eks-gpu-llm-inference/": ""},
-                        "eks-gpu-llm-inference/docs/index.html":
-                            {"eks-gpu-llm-inference/": "https://github.com/patel0ankur/eks-gpu-llm-inference/blob/main/"}},
+        src="eks", out={"eks-gpu-llm-inference/guide.html": {"eks-gpu-llm-inference/": ""}},
         title="Serve an LLM on EKS GPUs behind Envoy Gateway", brand="EKS GPU LLM Guide", pages=EKS_PAGES,
         js_replace={'var GLOSS_PAGE = "08-reference.html"': 'var GLOSS_PAGE = ""'}, meta={}),
     "rag": dict(
