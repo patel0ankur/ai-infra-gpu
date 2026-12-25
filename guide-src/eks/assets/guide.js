@@ -119,7 +119,7 @@
       nodes.forEach(function (x) { sec.appendChild(x); });
       var m = parseNum(h.textContent), head = el("header", "sec-head"), k;
       if (m) { k = el("div", "step-kicker", '<span class="chip-n">' + m[1].padStart(2, "0") + "</span>Step " + m[1]); h.textContent = m[2]; }
-      else { k = el("div", "step-kicker topic", '<span class="chip-n">' + icon(sectionIcon(h.textContent)) + "</span>" + esc(PAGE.title || "")); }
+      else { k = el("div", "step-kicker topic", '<span class="chip-n">' + icon(sectionIcon(h.textContent)) + "</span>" + esc((META.sectionPart || {})[h.id] || PAGE.title || "")); }
       h.before(head); head.appendChild(k); head.appendChild(h);
     });
     var sections = $$("section.doc", content);
@@ -180,7 +180,7 @@
     var bar = el("div"); bar.id = "topbar";
     bar.innerHTML =
       '<button class="iconbtn" id="sidetoggle" aria-label="Toggle navigation" aria-controls="sitenav" title="Toggle navigation ( [ )">' + icon("panel") + "</button>" +
-      '<a class="brand" href="' + esc(META.home || "index.html") + '"><img src="assets/icons/' + (META.standalone ? "ec2.svg" : "eks.svg") + '" alt="">' + esc(META.brand || "EKS GPU LLM Guide") + "</a>" +
+      '<a class="brand" href="' + esc(META.home || "index.html") + '"><img src="assets/icons/' + (META.brandIcon || (META.standalone ? "ec2.svg" : "eks.svg")) + '" alt="">' + esc(META.brand || "EKS GPU LLM Guide") + "</a>" +
       '<div class="crumb" aria-hidden="true">/ <b>' + esc(PAGE.title || "") + "</b></div>" +
       '<div class="spacer"></div>' +
       '<button class="iconbtn" id="themetoggle" aria-label="Toggle light/dark theme"></button>' +

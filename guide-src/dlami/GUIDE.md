@@ -3,6 +3,12 @@
 <div class="hero-title">AI Development Environment on a GPU Instance</div>
 <p class="hero-lede">Set up a Python virtual environment, AI libraries, PyTorch, a GPU benchmark, Docker and GPU-enabled containers on an EC2 GPU instance launched from the <strong>Deep Learning Base OSS Nvidia Driver GPU AMI (Amazon Linux 2023)</strong>. Most of the work is <strong>verifying</strong> what the AMI already installed, not installing it.</p>
 <div class="cta-row"><a class="btn primary" href="#1-connect-and-inspect-the-system">Start with Step 1 →</a><a class="btn" href="#environment-layers">See the layers</a><a class="btn" href="#troubleshooting">Troubleshooting</a></div>
+<div class="stats">
+<div class="stat"><b>g4dn.xlarge</b><span>1 × NVIDIA T4 · 16 GB GPU memory</span></div>
+<div class="stat"><b>~$0.53 / hour</b><span>on-demand, us-east-1 · stop it when idle</span></div>
+<div class="stat"><b>11 steps</b><span>across 3 build parts</span></div>
+<div class="stat"><b>No inbound ports</b><span>connect with SSM Session Manager</span></div>
+</div>
 </div>
 
 <div class="panel">
@@ -10,6 +16,7 @@
 <ul class="checklist">
 <li>An EC2 GPU instance (G or P family) launched from the AMI</li>
 <li>An SSH key pair, or SSM Session Manager access</li>
+<li>Optional: launch the instance with <a href="ai-lab-gpu-instance.yaml">ai-lab-gpu-instance.yaml</a> (CloudFormation: private subnet, SSM access, IMDSv2, encrypted gp3)</li>
 </ul>
 </div>
 

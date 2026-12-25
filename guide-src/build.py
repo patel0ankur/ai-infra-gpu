@@ -76,7 +76,16 @@ RAG_PAGES = [
 ]
 
 DLAMI_PAGES = [
-    ("index.html", "AI Dev Environment", "DLAMI · Amazon Linux 2023 · Steps 1–11", r".*", "Guide", "", []),
+    ("index.html",              "Overview",          "Goal · prerequisites · layers", r"^Environment Layers$",
+     "Start here", "What the AMI already gives you, what you add, and how the layers fit together.", []),
+    ("01-system.html",          "System Setup",      "Steps 1–4",                     r"^[1-4]\. ",
+     "Build it", "Connect, inspect the instance, update packages safely, add tools and keep the network closed.", []),
+    ("02-python-ai.html",       "Python & AI Stack", "Steps 5–8",                     r"^[5-8]\. ",
+     "Build it", "Create a virtual environment, install the AI libraries, check the NVIDIA driver and CUDA, and install PyTorch.", []),
+    ("03-gpu-containers.html",  "GPU & Containers",  "Steps 9–11",                    r"^(9|10|11)\. ",
+     "Build it", "Benchmark the GPU, set up Docker, and run containers that can use the GPU.", []),
+    ("04-troubleshooting.html", "Troubleshooting",   "Fixes for common problems",     r"^Troubleshooting$",
+     "After the build", "Fixes for the problems you are most likely to hit.", []),
 ]
 
 GUIDES = {
@@ -95,10 +104,11 @@ GUIDES = {
               "mapBase": "Foundation: the EKS GPU cluster from the EKS GPU LLM guide (2 × A10G)"}),
     # DLAMI guide reuses the EKS guide's design (header, template, css, js)
     "dlami": dict(
-        src="dlami", design="eks", out={"dlami-gpu-dev-environment/guide.html": {}},
+        src="dlami", design="eks",
+        out={"dlami-gpu-dev-environment/guide.html": {"ai-lab-gpu-instance.yaml": REPO + "dlami-gpu-dev-environment/ai-lab-gpu-instance.yaml"}},
         title="AI Development Environment on a GPU Instance", brand="EC2 GPU Dev Guide", pages=DLAMI_PAGES,
         js_replace={'var GLOSS_PAGE = "08-reference.html"': 'var GLOSS_PAGE = ""'},
-        meta={"standalone": True, "brand": "EC2 GPU Dev Guide"}),
+        meta={"standalone": True, "brand": "EC2 GPU Dev Guide", "brandIcon": "dlami.svg"}),
 }
 
 
@@ -180,8 +190,9 @@ def build(name, cfg):
             f'<ul class="sections">{"".join(items)}</ul></li>')
         pages_meta.append({"file": "#" + first_id[f], "title": title, "sub": sub, "group": group,
                            "summary": summary, "map": mp})
-    pages_meta[0]["title"] = cfg["brand"]
-    meta = {"current": 0, "home": "#main", "pages": pages_meta, "glossPage": pages_meta[0]["file"], **cfg["meta"]}
+    section_part = {sid: title for f, title, *_ in pages for t, _ in assigned[f] if (sid := section_id(doc, t))}
+    meta = {"current": 0, "home": "#main", "pages": pages_meta, "glossPage": pages_meta[0]["file"],
+            "sectionPart": section_part, **cfg["meta"]}
     nav = ('<nav id="sitenav" aria-label="Guide">' +
            "".join(f'<div class="toc-label">{html.escape(g)}</div><ul class="pages">{"".join(groups[g])}</ul>' for g in order) +
            "</nav>\n" + '<script id="guide-meta" type="application/json">' + json.dumps(meta) + "</script>\n")
@@ -226,7 +237,11 @@ def build(name, cfg):
              "document.addEventListener('DOMContentLoaded',function(){fix();new MutationObserver(function(ms){ms.forEach(function(m){"
              "m.addedNodes.forEach(function(n){if(n.nodeType===1){fix(n.parentNode||n);}});});}).observe(document.body,{childList:true,subtree:true});});})();</script>")
     left = sorted(set(re.findall(r'(?:src|href|data-dark|data-light)="(assets/[^"]+)"', doc)))
-    doc = doc.replace("</body>", "<script>\n" + js + "\n</script>\n" + fixer + "\n</body>", 1)
+    crumb = ("<script>(function(){var SP=" + json.dumps(section_part) + ";document.addEventListener('DOMContentLoaded',function(){"
+             "var b=document.querySelector('#topbar .crumb b');if(!b)return;var hs=[].slice.call(document.querySelectorAll('section.doc h1[id]'))"
+             ".filter(function(h){return SP[h.id];});function upd(){var cur=hs[0];hs.forEach(function(h){if(h.getBoundingClientRect().top<140)cur=h;});"
+             "if(cur&&b.textContent!==SP[cur.id])b.textContent=SP[cur.id];}upd();addEventListener('scroll',upd,{passive:true});});})();</script>")
+    doc = doc.replace("</body>", "<script>\n" + js + "\n</script>\n" + fixer + "\n" + crumb + "\n</body>", 1)
     for out, links in cfg["out"].items():
         page = doc
         for old, new in links.items():          # project-file links: relative to the guide, or to GitHub
